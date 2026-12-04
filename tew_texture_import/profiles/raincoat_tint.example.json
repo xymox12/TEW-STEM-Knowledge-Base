@@ -1,0 +1,46 @@
+{
+  "name": "raincoat_tint_2026-11-23",
+  "description": "Diagnostic tint for the long-coat outfit pl0020. Dry coat albedo red (buttons blue), wet/second albedo green (segment 4 / decoder slot 3), trousers magenta, head cyan. Chapters: common (coat+head+tools), an_emergency_call (ch1, rain courtyard, trousers), Inner_Recesses (ch5, dry, trousers+metal). The common repack also carries the clothes B7 tiles, the damage C tiles and the real-art accessories (metal only on ch5). To use the accessory tint instead of the real art, point the two accessory sources at pl0000_tools_c_ng_tint.png and pl0000_tools_metal_c_ng_chapters_tint.",
+  "chapters": ["common", "an_emergency_call", "Inner_Recesses"],
+  "include_other_characters": false,
+  "include_damage_belt": false,
+  "clothes_damage_c": true,
+  "clothes_tiles": "${WORK}/vt_real/tiles",
+  "damage_tiles": "${WORK}/damage/b7/tiles_C",
+  "allow_overlap": false,
+  "overlap_pages": [],
+  "qp": 100,
+  "backup": {
+    "common": "full",
+    "default": "delta"
+  },
+  "edits": [
+    {
+      "material": "pl0000_tools_c_ng",
+      "source": "${WORK}/accessories/export/pl0000_tools_c_ng.png",
+      "accessories": ["boots", "belt", "holster", "straps", "pouches", "vest_buttons"]
+    },
+    {
+      "material": "pl0000_tools_metal_c_ng",
+      "source_dir": "${WORK}/accessories/export/pl0000_tools_metal_c_ng_chapters",
+      "accessories": ["fittings", "belt_buckle", "holster_ring"],
+      "chapters": ["Inner_Recesses"]
+    },
+    {
+      "material": "pl0020_coat_c_ng",
+      "source": "${WORK}/raincoat/export/tint/pl0020_coat_c_ng_tint.png",
+      "second_source": "${WORK}/raincoat/export/tint/pl0020_coat_c_ng_second.png",
+      "categories": ["coat_body", "coat_sym", "coat_front", "coat_buttons"]
+    },
+    {
+      "material": "pl0020_head_c_ng",
+      "source": "${WORK}/raincoat/export/tint/pl0020_head_c_ng_tint.png",
+      "categories": ["head"]
+    },
+    {
+      "material": "pl0020_clothes_c_ng",
+      "source": "${WORK}/raincoat/export/tint/pl0020_clothes_c_ng_tint.png",
+      "categories": ["pants"]
+    }
+  ]
+}

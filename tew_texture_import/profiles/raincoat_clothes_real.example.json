@@ -1,0 +1,38 @@
+{
+  "name": "raincoat_clothes_real_2026-11-23",
+  "description": "Real-art user clothes for the long coat outfit's waistcoat/trousers: the user's painted pl0020 clothes sheet (1254->1920 Lanczos, four painted gold button discs inpainted with surrounding paisley, 8 px edge dilation, footwear kept stock) installed on an_emergency_call (ch1) and modelviewer. The 49 constant trouser pages are promoted to full pages. The common atlas still carries the clothes B7 tiles, the damage C tiles and the real-art accessories (leather tools); the coat and head stay stock. Inner_Recesses is included only because the accessories metal art is per-chapter and the tint build put it on ch5; it has no pl0020 edit.",
+  "chapters": ["common", "an_emergency_call", "modelviewer", "Inner_Recesses"],
+  "include_other_characters": false,
+  "include_damage_belt": false,
+  "clothes_damage_c": true,
+  "clothes_tiles": "${WORK}/vt_real/tiles",
+  "damage_tiles": "${WORK}/damage/b7/tiles_C",
+  "allow_overlap": false,
+  "overlap_pages": [],
+  "qp": 100,
+  "backup": {
+    "common": "full",
+    "default": "delta"
+  },
+  "edits": [
+    {
+      "material": "pl0000_tools_c_ng",
+      "source": "${WORK}/accessories/export/pl0000_tools_c_ng.png",
+      "accessories": ["boots", "belt", "holster", "straps", "pouches", "vest_buttons"]
+    },
+    {
+      "material": "pl0000_tools_metal_c_ng",
+      "source_dir": "${WORK}/accessories/export/pl0000_tools_metal_c_ng_chapters",
+      "accessories": ["fittings", "belt_buckle", "holster_ring"],
+      "chapters": ["Inner_Recesses"]
+    },
+    {
+      "material": "pl0020_clothes_c_ng",
+      "source": "${WORK}/raincoat/export/clothes_user/pl0020_clothes_user_composite.png",
+      "mask": "${WORK}/raincoat/export/clothes_user/user_mask.png",
+      "categories": ["clothes_user"],
+      "chapters": ["an_emergency_call", "modelviewer"],
+      "promote_constant": true
+    }
+  ]
+}

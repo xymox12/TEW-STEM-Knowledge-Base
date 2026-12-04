@@ -1,0 +1,90 @@
+# Combined .gitignore for the TEW knowledge base and the three code repos.
+# Game-derived content is extracted or decoded from your own copy of the game.
+# It is never committed: regenerate it with the steps in each repo's README.
+
+# ---- Knowledge base workspace ----
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+.venv/
+venv/
+
+# ---- Game-derived content (all repos) ----
+*.bimage
+*.bmd6model
+*.md6mesh
+*.md6
+*.pd3d
+*.vd3d
+*.dxbc
+*.decl
+*.decl.txt
+*.shaderbin2
+*.tangoresource
+*.streamed
+*.zwei
+*.vmtr
+*.pages
+*.glb
+*.gltf
+*.bin
+*.tga
+*.dds
+*.jpg
+*.jpeg
+*.lwo
+*.cfg
+*.log
+*.bak
+*.bak_*
+*.py.bak*
+
+# Screenshots and images are not tracked (game characters and game assets).
+*.png
+
+# ---- Outside motion data (licensed separately) ----
+*.bvh
+
+# ---- Compiled hook binaries ----
+*.dll
+*.pdb
+*.lib
+*.exe
+
+# ---- Local work folders (never committed) ----
+local/
+env.local.ps1
+dump/
+**/dump/
+index/
+survey/
+decoded/
+session/
+sandbox/
+_to_delete/
+tew_texture_import/local/
+tew_texture_import/env.local.ps1
+
+# ---- Character export ----
+tew_character_export/viewer/tex/
+tew_character_export/viewer/env/
+tew_character_export/viewer/lib/
+tew_character_export/viewer/serve.bat
+
+# ---- Map export ----
+tew_map_export/flythrough/fileroom.glb
+tew_map_export/flythrough/*.glb
+tew_map_export/flythrough/env/
+tew_map_export/flythrough/tex/
+tew_map_export/flythrough/route.json
+tew_map_export/flythrough/helper_rules.json
+tew_map_export/flythrough/radio*.ogg
+tew_map_export/flythrough/radio*.mp3
+tew_map_export/flythrough/index.prev_lights_only.html
+tew_map_export/examples/*.png
+tew_map_export/examples/*.jpg
+tew_map_export/scripts/extras/hook/*.dll
+
+# ---- Texture import ----
+tew_texture_import/sandbox/*.manifest.json

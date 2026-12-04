@@ -1,0 +1,29 @@
+{
+  "name": "accessories_tint_2026-11-22",
+  "description": "Tinted test: boots red, belt green, holster blue, straps yellow, pouches orange, buttons purple; metal fittings cyan, buckle magenta, ring orange (pl0003 is now in the mask allow-list, so the ring is edited). Includes the clothes + damage C tiles in the common repack.",
+  "chapters": ["common", "Inner_Recesses"],
+  "include_other_characters": false,
+  "include_damage_belt": false,
+  "clothes_damage_c": true,
+  "allow_overlap": false,
+  "overlap_pages": [],
+  "clothes_tiles": "${WORK}/vt_real/tiles",
+  "damage_tiles": "${WORK}/damage/b7/tiles_C",
+  "qp": 100,
+  "backup": {
+    "common": "full",
+    "default": "delta"
+  },
+  "edits": [
+    {
+      "material": "pl0000_tools_c_ng",
+      "source": "${WORK}/accessories/export/pl0000_tools_c_ng_tint.png",
+      "accessories": ["boots", "belt", "holster", "straps", "pouches", "vest_buttons"]
+    },
+    {
+      "material": "pl0000_tools_metal_c_ng",
+      "source_dir": "${WORK}/accessories/export/pl0000_tools_metal_c_ng_chapters_tint",
+      "accessories": ["fittings", "belt_buckle", "holster_ring"]
+    }
+  ]
+}

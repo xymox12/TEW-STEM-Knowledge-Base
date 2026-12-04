@@ -1,0 +1,45 @@
+{
+  "name": "raincoat_tint_dry_2026-11-23",
+  "description": "Dry-only variant of the raincoat tint: identical to raincoat_tint.example.json except that the coat's second albedo (segment 4 / decoder slot 3, the wet layer) is left stock. Dry coat albedo red (buttons blue), trousers magenta, head cyan. Use this when the combined red+green build reads ambiguously in rain: a coat that stays red here and turns green in the combined build proves the wet layer is visible and our second-albedo encode works.",
+  "chapters": ["common", "an_emergency_call", "Inner_Recesses"],
+  "include_other_characters": false,
+  "include_damage_belt": false,
+  "clothes_damage_c": true,
+  "clothes_tiles": "${WORK}/vt_real/tiles",
+  "damage_tiles": "${WORK}/damage/b7/tiles_C",
+  "allow_overlap": false,
+  "overlap_pages": [],
+  "qp": 100,
+  "backup": {
+    "common": "full",
+    "default": "delta"
+  },
+  "edits": [
+    {
+      "material": "pl0000_tools_c_ng",
+      "source": "${WORK}/accessories/export/pl0000_tools_c_ng.png",
+      "accessories": ["boots", "belt", "holster", "straps", "pouches", "vest_buttons"]
+    },
+    {
+      "material": "pl0000_tools_metal_c_ng",
+      "source_dir": "${WORK}/accessories/export/pl0000_tools_metal_c_ng_chapters",
+      "accessories": ["fittings", "belt_buckle", "holster_ring"],
+      "chapters": ["Inner_Recesses"]
+    },
+    {
+      "material": "pl0020_coat_c_ng",
+      "source": "${WORK}/raincoat/export/tint/pl0020_coat_c_ng_tint.png",
+      "categories": ["coat_body", "coat_sym", "coat_front", "coat_buttons"]
+    },
+    {
+      "material": "pl0020_head_c_ng",
+      "source": "${WORK}/raincoat/export/tint/pl0020_head_c_ng_tint.png",
+      "categories": ["head"]
+    },
+    {
+      "material": "pl0020_clothes_c_ng",
+      "source": "${WORK}/raincoat/export/tint/pl0020_clothes_c_ng_tint.png",
+      "categories": ["pants"]
+    }
+  ]
+}

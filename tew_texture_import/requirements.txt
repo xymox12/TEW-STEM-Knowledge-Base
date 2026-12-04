@@ -1,0 +1,16 @@
+# Python packages for tew_texture_import.
+# Install into the project virtual environment, never the global interpreter:
+#   python -m venv .venv
+#   .venv\Scripts\python -m pip install -r requirements.txt
+#
+# Pins are the versions of the working venv (Python 3.13, frozen 2026-11-30).
+# Packages the scripts import: numpy, pillow, pefile, capstone, etcpak.
+# unicorn is for the emulated VT decoder (Unicorn, FUN_1402DD2C0).
+# Left out on purpose: imagecodecs (only named in comments; the stock jxrlib
+# route is not used by any script) and archspec (not imported by the scripts).
+numpy==2.5.5
+pillow==13.0.0
+pefile==2024.8.26
+capstone==5.0.9
+etcpak==0.9.15
+unicorn==2.1.4

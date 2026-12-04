@@ -1,0 +1,28 @@
+{
+  "name": "accessories_roundtrip_2026-11-22",
+  "description": "Unedited baseline: the same masked page builder and clothes + damage C tiles, but the accessory sources are the unedited rect exports. Used to separate encoder error from tint bleed in the neighbour checks.",
+  "chapters": ["common", "Inner_Recesses"],
+  "include_other_characters": false,
+  "include_damage_belt": false,
+  "clothes_damage_c": true,
+  "clothes_tiles": "${WORK}/vt_real/tiles",
+  "damage_tiles": "${WORK}/damage/b7/tiles_C",
+  "allow_overlap": false,
+  "qp": 100,
+  "backup": {
+    "common": "full",
+    "default": "delta"
+  },
+  "edits": [
+    {
+      "material": "pl0000_tools_c_ng",
+      "source": "${WORK}/accessories/export/pl0000_tools_c_ng.png",
+      "accessories": ["boots", "belt", "holster", "straps", "pouches", "vest_buttons"]
+    },
+    {
+      "material": "pl0000_tools_metal_c_ng",
+      "source_dir": "${WORK}/accessories/export/pl0000_tools_metal_c_ng_chapters",
+      "accessories": ["fittings", "belt_buckle", "holster_ring"]
+    }
+  ]
+}

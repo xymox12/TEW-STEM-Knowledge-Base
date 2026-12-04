@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sebastian – textured bind-pose turntable</title>
+<style>
+  :root { --bg:#0d0f12; --panel:rgba(14,16,20,.86); --line:#2a2f37; --text:#d9dde3; --muted:#8b939e; --accent:#c9a46a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
+  body { display:flex; align-items:center; justify-content:center; }
+  canvas { display:block; }
+  #hud { position:fixed; left:12px; right:12px; bottom:12px; display:flex; gap:8px; align-items:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; flex-wrap:wrap;
+    backdrop-filter:blur(6px); z-index:2; }
+  button { background:#1b1f26; color:var(--text); border:1px solid var(--line); border-radius:6px;
+    padding:6px 10px; font:inherit; cursor:pointer; white-space:nowrap; }
+  button:hover { border-color:var(--accent); }
+  button.on { border-color:var(--accent); color:var(--accent); }
+  input[type=range] { accent-color:var(--accent); }
+  select { background:#1b1f26; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 6px; font:inherit; }
+  output { min-width:2.6em; color:var(--text); font-variant-numeric:tabular-nums; }
+  label { color:var(--muted); display:flex; align-items:center; gap:5px; white-space:nowrap; }
+  #title { position:fixed; left:12px; top:12px; background:var(--panel); border:1px solid var(--line);
+    border-radius:8px; padding:8px 12px; max-width:460px; z-index:2; }
+  #title b { color:var(--accent); font-weight:600; }
+  #title .k { color:var(--muted); font-size:12px; margin-top:4px; }
+  #stat { color:var(--muted); font-size:12px; }
+  #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:10px; background:var(--bg); z-index:5; }
+  #bar { width:260px; height:4px; background:#222; border-radius:2px; overflow:hidden; }
+  #bar i { display:block; height:100%; width:0; background:var(--accent); }
+  #err { color:#e08a7a; max-width:520px; text-align:center; display:none; }
+  .hide { display:none !important; }
+  body.shot #hud, body.shot #title { display:none !important; }
+  body.shot { background:#0d0f12; }
+</style>
+</head>
+<body>
+<div id="loading"><div>Loading Sebastian…</div><div id="bar"><i></i></div><div id="err"></div></div>
+
+<div id="title">
+  <b>Sebastian · bind pose</b>
+  <div class="k">Textured runtime head (headless body + pl0010). Drag to orbit, wheel to zoom. Camera presets below.</div>
+</div>
+
+<div id="hud">
+  <button data-view="front">Front</button>
+  <button data-view="threeq">3/4</button>
+  <button data-view="side">Side</button>
+  <button data-view="back">Back</button>
+  <button data-view="behind_shoulder">Behind · shoulder</button>
+  <button data-view="behind_3q">Behind · 3/4</button>
+  <button data-view="face">Face</button>
+  <button data-view="hair">Hair</button>
+  <label><input id="spin" type="checkbox" checked> Turntable</label>
+  <label>Look <select id="look"><option value="plain">Viewer</option><option value="game">Game</option></select></label>
+  <label title="Two-pass = opaque alphaTest 0.9 + soft blended coverage; Mask = the glb MASK cutoff; Alpha hash = three.js stochastic alpha">Hair
+    <select id="hair"><option value="twopass">Two-pass</option><option value="mask">Mask</option><option value="hash">Alpha hash</option></select></label>
+  <label>Env <input id="env" type="range" min="0" max="2.5" step="0.02" value="1" style="width:76px"><output id="envV">1.00</output></label>
+  <label>Exposure <input id="exp" type="range" min="0.3" max="2.5" step="0.02" value="1.1" style="width:76px"><output id="expV">1.10</output></label>
+  <button id="reset">Reset</button>
+  <span id="rigui" style="display:none">
+    <label>Pose <select id="pose">
+      <option value="none">bind</option>
+      <option value="arms">arms down 43°</option>
+      <option value="arms_raised">arms raised 90°</option>
+      <option value="head">head turn</option>
+      <option value="jaw">jaw open</option>
+      <option value="elbow">elbow bend</option>
+      <option value="knee">knee bend</option>
+      <option value="wrist">wrist twist</option>
+      <option value="fingers">finger curl</option>
+    </select></label>
+    <label>Joint <select id="joint"></select></label>
+    <label>X <input id="rjx" type="range" min="-90" max="90" step="1" value="0" style="width:64px"><output id="rjxV">0</output></label>
+    <label>Y <input id="rjy" type="range" min="-90" max="90" step="1" value="0" style="width:64px"><output id="rjyV">0</output></label>
+    <label>Z <input id="rjz" type="range" min="-90" max="90" step="1" value="0" style="width:64px"><output id="rjzV">0</output></label>
+    <label><input id="skel" type="checkbox"> Skeleton</label>
+  </span>
+  <span id="stat"></span>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+// ---------------------------------------------------------------- URL options
+// #view=front|threeq|side|back|behind_shoulder|behind_3q|face|hair
+// &look=plain|game  &hair=mask|hash  &rot=<degrees>  &shot=1
+const H = new URLSearchParams(location.hash.slice(1));
+const SHOT = H.get('shot') === '1';
+const START_VIEW = H.get('view') || 'front';
+const START_LOOK = H.get('look') === 'game' ? 'game' : 'plain';
+const HAIR_ARG = H.get('hair') || 'twopass';
+const START_HAIR = ['twopass', 'mask', 'hash'].includes(HAIR_ARG) ? HAIR_ARG : 'twopass';
+const CUT_OVERRIDE = H.has('cut') ? parseFloat(H.get('cut')) : null;
+const ANISO_OVERRIDE = H.has('aniso') ? parseFloat(H.get('aniso')) : null;
+const HAIR_ENV = H.has('henv') ? parseFloat(H.get('henv')) : 0.25;
+const HAIR_TINT = H.has('htint') ? parseFloat(H.get('htint')) : 0.0;
+const START_ROT = parseFloat(H.get('rot') || '0') || 0;
+const RIGGED = true;
+const URLQ = new URLSearchParams(location.search);
+let MODEL = URLQ.get('glb') || '../out/sebastian_rigged_stored.glb';
+const VIEWER_TITLE = URLQ.get('title');
+const START_POSE = H.get('pose') || 'none';
+const START_SKEL = H.get('skel') === '1';
+const START_JOINT = H.get('joint') || '';
+const START_RX = parseFloat(H.get('rx') || '0') || 0;
+const START_RY = parseFloat(H.get('ry') || '0') || 0;
+const START_RZ = parseFloat(H.get('rz') || '0') || 0;
+if (SHOT) document.body.classList.add('shot');
+
+// ---------------------------------------------------------------- renderer / scene
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:SHOT });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = false;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f12);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.005, 30);
+
+// Saveroom cubemap: the game's own environment map, copied from the map
+// fly-through (env/ is regenerated by the map repo's step 4d).
+let envTex = null;
+new THREE.CubeTextureLoader().load(
+  ['px','nx','py','ny','pz','nz'].map(n => './env/saveroom_main_' + n + '.png'),
+  cube => {
+    cube.colorSpace = THREE.SRGBColorSpace;
+    const pm = new THREE.PMREMGenerator(renderer);
+    envTex = pm.fromCubemap(cube).texture;
+    pm.dispose(); cube.dispose();
+    scene.environment = envTex;
+    applyEnv();
+  }
+);
+
+// Key light from the front-right, cool rim from behind-left, small hemisphere fill.
+const key = new THREE.DirectionalLight(0xffe3c4, 2.4);
+key.position.set(2.6, 3.4, 2.2);
+const rim = new THREE.DirectionalLight(0x9db6d6, 1.7);
+rim.position.set(-2.8, 2.4, -2.4);
+const fill = new THREE.DirectionalLight(0xdfe6ee, 0.45);
+fill.position.set(0.4, 1.6, 3.0);
+const hemi = new THREE.HemisphereLight(0x9fb4c8, 0x2b2620, 0.35);
+// Overhead/back lamp: the game's rooms have ceiling lights; it is switched on
+// for the behind-shoulder, behind-3/4, back and hair presets so the dark hair
+// keeps strand highlights instead of reading as a black mass.
+const top = new THREE.DirectionalLight(0xffe0b8, 0.0);
+top.position.set(-1.8, 3.2, -1.4);
+scene.add(key, rim, fill, hemi, top);
+
+// ---------------------------------------------------------------- game-look grade
+// Same fitted grade as the chapter-6 fly-through: near-monochrome, green shadows,
+// warm highlights, lifted blacks, vignette, grain.
+const GradeShader = {
+  uniforms: {
+    tDiffuse: { value: null }, time: { value: 0 }, aspect: { value: 1 },
+    sat: { value: 0.18 }, lift: { value: 0.055 }, gamma: { value: 1.0 },
+    shadowTint: { value: new THREE.Vector3(0.95, 1.02, 0.98) },
+    highTint: { value: new THREE.Vector3(1.03, 1.00, 0.90) },
+    vignette: { value: 0.55 }, grain: { value: 0.018 },
+  },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float time, aspect, sat, lift, gamma, vignette, grain;
+    uniform vec3 shadowTint, highTint; varying vec2 vUv;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + time) * 43758.5453); }
+    void main(){
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c = mix(vec3(l), c, sat);
+      c *= mix(shadowTint, highTint, smoothstep(0.15, 0.75, l));
+      c = pow(max(c, 0.0), vec3(gamma));
+      vec2 d = (vUv - 0.5) * vec2(aspect, 1.0);
+      c *= mix(1.0, smoothstep(1.05, 0.25, length(d)), vignette);
+      c = lift + c * (1.0 - lift);
+      c += (hash(vUv * 1000.0) - 0.5) * grain;
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+};
+const composer = new EffectComposer(renderer);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.35, 0.4, 1.2);
+const gradePass = new ShaderPass(GradeShader);
+let renderPass = null;
+
+const LOOKS = {
+  plain: { exposure: 1.10, env: 1.00, key: 1.00, rim: 1.00, fill: 1.00, hemi: 1.00, bloom: 0.00, grade: false },
+  game:  { exposure: 1.35, env: 1.10, key: 0.95, rim: 0.85, fill: 1.00, hemi: 1.00, bloom: 0.28, grade: true },
+};
+let look = START_LOOK;
+let envScale = 1;
+let hairMode = START_HAIR;
+let currentView = START_VIEW;
+const BACK_VIEWS = new Set(['back', 'behind_shoulder', 'behind_3q', 'hair']);
+
+// ---------------------------------------------------------------- camera / views
+const VIEWS = {
+  front:           { az:  0.00, el:  0.06, d: 1.78, t: [0, 0.00, 0], fov: 35 },
+  threeq:          { az:  0.58, el:  0.08, d: 1.78, t: [0, 0.00, 0], fov: 35 },
+  side:            { az:  Math.PI / 2, el: 0.06, d: 1.78, t: [0, 0.00, 0], fov: 35 },
+  back:            { az:  Math.PI, el: 0.06, d: 1.78, t: [0, 0.00, 0], fov: 35 },
+  behind_shoulder: { az:  Math.PI + 0.20, el: 0.02, d: 0.78, t: [0, 0.26, 0], fov: 42 },
+  behind_3q:       { az:  Math.PI - 0.58, el: 0.05, d: 0.86, t: [0, 0.26, 0], fov: 42 },
+  face:            { az:  0.18, el: 0.025, d: 0.30, t: [0.055, 0.42, 0], fov: 28 },
+  hair:            { az:  Math.PI - 0.34, el: 0.14, d: 0.32, t: [0, 0.42, 0], fov: 28 },
+};
+let box = new THREE.Box3();
+let center = new THREE.Vector3();
+let Hgt = 1;
+let azimuth = 0, elevation = 0, dist = 1;
+const camTarget = new THREE.Vector3();
+let autoSpin = !SHOT;
+
+function placeCamera(v) {
+  const t = new THREE.Vector3(center.x + v.t[0] * Hgt,
+                              center.y + v.t[1] * Hgt,
+                              center.z + v.t[2] * Hgt);
+  azimuth = v.az; elevation = v.el; dist = v.d * Hgt;
+  camTarget.copy(t);
+  camera.fov = v.fov;
+  camera.updateProjectionMatrix();
+  updateCamera();
+}
+function updateCamera() {
+  camera.position.set(
+    camTarget.x + dist * Math.cos(elevation) * Math.cos(azimuth),
+    camTarget.y + dist * Math.sin(elevation),
+    camTarget.z + dist * Math.cos(elevation) * Math.sin(azimuth));
+  camera.lookAt(camTarget);
+}
+function applyView(name, spin) {
+  const v = VIEWS[name] || VIEWS.front;
+  currentView = VIEWS[name] ? name : 'front';
+  placeCamera(v);
+  if (spin !== undefined) {
+    autoSpin = spin;
+    $('spin').checked = spin;
+  }
+  applyLightLevels();
+  for (const b of document.querySelectorAll('button[data-view]'))
+    b.classList.toggle('on', b.dataset.view === name);
+  $('stat').textContent = name.replace('_', ' ');
+}
+
+// ---------------------------------------------------------------- materials / model
+let root = null, spin = null;
+const hairEntries = [], stdMaterials = [];
+let info = {};
+
+function isHair(m) { return /(_hair_|_beard_|_eyelash_)/i.test(m.name || ''); }
+function isCornea(m) { return /cornea/i.test(m.name || ''); }
+function isOcclusion(m) { return /eye_occlusion/i.test(m.name || ''); }
+function hairFamily(name) {
+  if (/_beard_/i.test(name)) return 'beard';
+  if (/_eyelash_/i.test(name)) return 'eyelash';
+  return 'hair';
+}
+
+function setupHairMesh(mesh, mat) {
+  const family = hairFamily(mat.name || '');
+  const glbCut = mat.alphaTest || (family === 'eyelash' ? 0.9 : 0.5);
+  const maskCut = family === 'eyelash' ? 0.9
+    : (CUT_OVERRIDE != null ? CUT_OVERRIDE : glbCut);
+  const pass1Cut = family === 'hair' ? 0.9 : maskCut;
+
+  // MeshPhysicalMaterial is needed for anisotropy.  Copy every map and keep
+  // normalScale untouched (GLTFLoader's y = -1 is what makes the maps light
+  // correctly without TANGENTs).
+  const pm = new THREE.MeshPhysicalMaterial({
+    name: mat.name,
+    color: mat.color.clone(),
+    map: mat.map || null,
+    normalMap: mat.normalMap || null,
+    normalScale: mat.normalScale ? mat.normalScale.clone() : new THREE.Vector2(1, 1),
+    roughnessMap: mat.roughnessMap || null,
+    metalnessMap: mat.metalnessMap || null,
+    aoMap: mat.aoMap || null,
+    alphaMap: mat.alphaMap || null,
+    emissiveMap: mat.emissiveMap || null,
+    roughness: mat.roughness,
+    metalness: mat.metalness,
+    alphaTest: maskCut,
+    transparent: false,
+    opacity: 1.0,
+    side: THREE.DoubleSide,
+    depthWrite: true,
+    depthTest: true,
+    envMapIntensity: HAIR_ENV,
+  });
+  if (HAIR_TINT > 0) {
+    // 30 % haircolor diffuse blend experiment; the texture already carries
+    // brown albedo, so this is only applied when explicitly requested.
+    pm.color.setRGB(
+      mat.color.r * (1 + (0.48 - 1) * HAIR_TINT),
+      mat.color.g * (1 + (0.43 - 1) * HAIR_TINT),
+      mat.color.b * (1 + (0.31 - 1) * HAIR_TINT));
+  }
+  pm.anisotropy = mat.anisotropy !== undefined ? mat.anisotropy
+    : (family === 'hair' ? 0.75 : 0.5);
+  const fallbackRot = (mat.anisotropyRotation !== undefined)
+    ? mat.anisotropyRotation : Math.PI / 2;
+  pm.anisotropyRotation = ANISO_OVERRIDE !== null ? ANISO_OVERRIDE : fallbackRot;
+  pm.anisotropyMap = mat.anisotropyMap || null;
+  pm.specularIntensity = mat.specularIntensity !== undefined ? mat.specularIntensity
+    : (family === 'beard' ? 0.25 : 0.8);
+  pm.specularColor.copy(mat.specularColor || new THREE.Color(1, 1, 1));
+  pm.specularIntensityMap = mat.specularIntensityMap || null;
+  pm.ior = mat.ior !== undefined ? mat.ior : 1.5;
+  pm.userData = Object.assign({}, mat.userData, {
+    family, glbCut, maskCut, pass1Cut, baseEnv: HAIR_ENV,
+    hairColor: mat.color.clone(), anisoRot: pm.anisotropyRotation,
+  });
+  pm.needsUpdate = true;
+  mesh.material = pm;
+
+  let pass2 = null;
+  if (family !== 'eyelash') {
+    // Second pass: the soft coverage that pass 1's 0.9 clip discarded.
+    pass2 = pm.clone();
+    pass2.name = (mat.name || 'hair') + '__soft';
+    pass2.alphaTest = 0.0;
+    pass2.alphaHash = false;
+    pass2.transparent = true;
+    pass2.depthWrite = false;
+    pass2.depthTest = true;
+    pass2.side = THREE.DoubleSide;
+    pass2.envMapIntensity = pm.envMapIntensity;
+    pass2.userData = Object.assign({}, pm.userData, { baseEnv: HAIR_ENV });
+    const mesh2 = mesh.clone();
+    mesh2.material = pass2;
+    mesh2.name = (mesh.name || 'hair') + '__soft';
+    mesh2.userData.softPass = true;
+    mesh2.renderOrder = 1;               // transparent pass, before eye overlay/cornea
+    mesh.parent.add(mesh2);
+    stdMaterials.push(pass2);
+  }
+  stdMaterials.push(pm);
+  hairEntries.push({ mesh, pass1: pm, pass2, family, glbCut, maskCut, pass1Cut });
+}
+
+function prepareMaterials(obj) {
+  const hairMeshes = [];
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
+      if (stdMaterials.includes(m)) continue;
+      stdMaterials.push(m);
+      m.side = THREE.DoubleSide;
+      // IMPORTANT: do not touch normalScale. GLTFLoader sets y = -1 because the
+      // glb has no TANGENT attribute; resetting it makes every normal map lit
+      // upside down (the map fly-through's old bug).
+      if (m.map) m.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      if (m.normalMap) m.normalMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      if (isHair(m)) {
+        hairMeshes.push({ mesh: o, mat: m });
+        continue;
+      }
+      if (isOcclusion(m)) {
+        m.transparent = true;
+        m.depthWrite = false;
+        m.renderOrder = 2;             // after the opaque eye / face
+        m.blending = THREE.NormalBlending;
+      }
+      if (isCornea(m)) {
+        m.transparent = true;
+        m.depthWrite = false;
+        m.renderOrder = 3;             // after the opaque eye and the occlusion card
+        m.envMapIntensity = 2.0;
+        m.roughness = 0.05;
+      }
+      m.envMapIntensity = (m.envMapIntensity || 1) * envScale;
+    }
+  });
+  for (const h of hairMeshes) setupHairMesh(h.mesh, h.mat);
+}
+
+function applyHair(mode) {
+  hairMode = mode;
+  if ($('hair')) $('hair').value = mode;
+  for (const e of hairEntries) {
+    const p1 = e.pass1, p2 = e.pass2;
+    p1.visible = true;
+    p1.alphaHash = false;
+    p1.transparent = false;
+    p1.depthWrite = true;
+    p1.depthTest = true;
+    if (mode === 'twopass') {
+      p1.alphaTest = e.pass1Cut;
+      if (p2) {
+        p2.visible = true;
+        p2.alphaTest = 0.0;
+        p2.alphaHash = false;
+        p2.transparent = true;
+        p2.depthWrite = false;
+        p2.depthTest = true;
+        p2.needsUpdate = true;
+      }
+    } else if (mode === 'hash') {
+      p1.alphaTest = 0.0;
+      p1.alphaHash = true;
+      if (p2) p2.visible = false;
+    } else {                              // mask: the glb's single-pass cutoff
+      p1.alphaTest = e.maskCut;
+      if (p2) p2.visible = false;
+    }
+    p1.needsUpdate = true;
+  }
+}
+
+function setHairColor(rgb) {
+  // For the haircolor-multiplier experiment; both passes must match.
+  for (const e of hairEntries) {
+    e.pass1.color.setRGB(rgb[0], rgb[1], rgb[2]);
+    if (e.pass2) e.pass2.color.setRGB(rgb[0], rgb[1], rgb[2]);
+    e.pass1.needsUpdate = true;
+    if (e.pass2) e.pass2.needsUpdate = true;
+  }
+}
+
+function applyEnv() {
+  envScale = parseFloat($('env').value);
+  $('envV').textContent = envScale.toFixed(2);
+  for (const m of stdMaterials) {
+    if (!m.userData.baseEnv) m.userData.baseEnv = m.envMapIntensity || 1;
+    m.envMapIntensity = m.userData.baseEnv * envScale;
+  }
+}
+
+function applyLightLevels() {
+  const L = LOOKS[look];
+  key.intensity = 2.4 * L.key;
+  rim.intensity = 1.7 * L.rim;
+  fill.intensity = 0.45 * L.fill;
+  hemi.intensity = 0.35 * L.hemi;
+  top.intensity = BACK_VIEWS.has(currentView) ? 2.8 * L.key : 0.0;
+}
+
+function applyLook(name) {
+  look = name;
+  $('look').value = name;
+  const L = LOOKS[name];
+  $('exp').value = L.exposure; $('expV').textContent = L.exposure.toFixed(2);
+  renderer.toneMappingExposure = L.exposure;
+  applyLightLevels();
+  bloomPass.strength = L.bloom;
+  // fitted env strength; the slider still scales it
+  $('env').value = L.env;
+  applyEnv();
+  if (!SHOT) $('stat').textContent = name === 'game' ? 'game look' : '';
+}
+
+
+// ---------------------------------------------------------------- rig
+// Posing works on the loaded skeleton: every bone keeps its bind quaternion and
+// position and the pose is rebuilt from scratch each time, so sliders and
+// presets compose and never accumulate.  Presets use signed local hinge axes;
+// the joint sliders use world axes.  The game's limb helpers are then driven by
+// the parsed `expressions` table (helper_rules.json) rather than hand-tuned
+// FOLLOW/TWIST constants.
+const AX = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0),
+             z: new THREE.Vector3(0, 0, 1) };
+const DEG = Math.PI / 180;
+// Anatomical signed local hinge axes from config.WORK/rig/hinges_stored.json.
+const HINGES = {}; // populated from config.WORK/rig/hinges_stored.json
+let HELPER_SPEC = null; // populated from config.WORK/rig/helper_rules.json
+
+function quatPow(q, p) {
+  const n = Math.hypot(q.x, q.y, q.z);
+  if (n < 1e-9) return new THREE.Quaternion();
+  const angle = 2 * Math.atan2(n, q.w);
+  return new THREE.Quaternion().setFromAxisAngle(
+    new THREE.Vector3(q.x / n, q.y / n, q.z / n), angle * p);
+}
+
+function twistSwing(q, axis) {
+  if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+  const dot = q.x * axis.x + q.y * axis.y + q.z * axis.z;
+  let tw = new THREE.Quaternion(axis.x * dot, axis.y * dot, axis.z * dot, q.w).normalize();
+  if (tw.w < 0) tw.set(-tw.x, -tw.y, -tw.z, -tw.w);
+  return [tw, q.clone().multiply(tw.clone().invert())];
+}
+
+// The bind frames needed by helper_local = bind_local . Q.  Q is the
+// joint_ref's local rotation change since bind, conjugated into the helper's
+// bind frame, split into twist about the reference's incoming bone axis and
+// swing, then scaled by s0/s1 from the parsed table.
+function setupHelpers(byName) {
+  const table = HELPER_SPEC && HELPER_SPEC.tables &&
+    (HELPER_SPEC.tables.body || HELPER_SPEC.tables.coat);
+  const specs = table && table.rules ? table.rules : [];
+  root.updateMatrixWorld(true);
+  const out = [];
+  for (const spec of specs) {
+    const helper = byName[spec.helper], ref = byName[spec.joint_ref];
+    if (!helper || !ref || !ref.parent) continue;
+    const helperWorld = helper.getWorldQuaternion(new THREE.Quaternion());
+    const parentWorld = ref.parent.getWorldQuaternion(new THREE.Quaternion());
+    const axisWorld = ref.getWorldPosition(new THREE.Vector3())
+      .sub(ref.parent.getWorldPosition(new THREE.Vector3())).normalize();
+    const axis = axisWorld.applyQuaternion(helperWorld.clone().invert()).normalize();
+    out.push({
+      helper, ref,
+      helperBindLocal: helper.quaternion.clone(),
+      refBindLocal: ref.quaternion.clone(),
+      c: helperWorld.clone().invert().multiply(parentWorld),
+      axis, s0: spec.s0, s1: spec.s1,
+    });
+  }
+  return out;
+}
+
+function applyHelpers(items) {
+  root.updateMatrixWorld(true);
+  const mapping = (HELPER_SPEC && HELPER_SPEC.mapping) || 'twist_swing';
+  const compose = (HELPER_SPEC && HELPER_SPEC.compose) || 'tw_sw';
+  for (const item of items) {
+    const delta = item.ref.quaternion.clone()
+      .multiply(item.refBindLocal.clone().invert());
+    const q = item.c.clone().multiply(delta).multiply(item.c.clone().invert());
+    const [tw, sw] = twistSwing(q, item.axis);
+    const aTw = mapping === 'twist_swing' ? item.s0 : item.s1;
+    const aSw = mapping === 'twist_swing' ? item.s1 : item.s0;
+    const twS = quatPow(tw, aTw), swS = quatPow(sw, aSw);
+    const scaled = compose === 'tw_sw' ? twS.multiply(swS) : swS.multiply(twS);
+    item.helper.quaternion.copy(item.helperBindLocal).multiply(scaled);
+    item.helper.updateMatrixWorld(true);
+  }
+}
+
+const PRESETS = {
+  // each preset lists the joints and one magnitude; the axis is the joint's own
+  // Local axes in HINGES already include the selected direction sign.
+  none:    {},
+  arms:    { mag: 43, joints: ['l_upperarm', 'r_upperarm'] },
+  arms_raised: { mag: -90, joints: ['l_upperarm', 'r_upperarm'] },
+  head:    { mag: 40, joints: ['head'] },
+  jaw:     { mag: 18, joints: ['jaw'] },
+  elbow:   { mag: 60, joints: ['l_forearm', 'r_forearm'] },
+  knee:    { mag: 60, joints: ['l_shin', 'r_shin'] },
+  wrist:   { mag: 90, joints: ['l_hand', 'r_hand'], dynamicAxis: 'forearm' },
+  fingers: { mag: 40, joints: [] },
+};
+
+let rig = null;
+let poseDirty = true;
+let skeletonHelper = null;
+
+function setupRig(gltf) {
+  const byName = {};
+  const order = [];
+  const base = new Map();
+  gltf.scene.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    for (const b of o.skeleton.bones) {
+      if (!byName[b.name]) { byName[b.name] = b; order.push(b); }
+      if (!base.has(b.uuid)) base.set(b.uuid, {
+        quaternion: b.quaternion.clone(), position: b.position.clone(),
+      });
+    }
+  });
+  // parents first, so a rotated parent is up to date before its children
+  order.sort((a, b) => depth(a) - depth(b));
+  rig = { byName, order, base, helpers: setupHelpers(byName),
+          state: {}, preset: START_POSE };
+  function depth(o) { let d = 0; while (o.parent) { d++; o = o.parent; } return d; }
+
+  const names = order.map(b => b.name)
+    .filter(n => !/_normalmap$/.test(n))
+    .sort();
+  const sel = $('joint');
+  sel.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
+  if (START_JOINT && names.includes(START_JOINT)) sel.value = START_JOINT;
+  $('rigui').style.display = '';
+  $('pose').value = START_POSE in PRESETS ? START_POSE : 'none';
+  if (START_POSE === 'none' && START_JOINT) {
+    rig.state[START_JOINT] = { x: START_RX * DEG, y: START_RY * DEG, z: START_RZ * DEG };
+    $('rjx').value = START_RX; $('rjxV').textContent = START_RX;
+    $('rjy').value = START_RY; $('rjyV').textContent = START_RY;
+    $('rjz').value = START_RZ; $('rjzV').textContent = START_RZ;
+  }
+  $('skel').checked = START_SKEL;
+  skeletonHelper = new THREE.SkeletonHelper(gltf.scene);
+  skeletonHelper.visible = START_SKEL;
+  scene.add(skeletonHelper);
+
+  $('pose').onchange = e => { rig.preset = e.target.value; rig.state = {}; poseDirty = true; };
+  const syncJoint = () => {
+    const n = $('joint').value;
+    rig.state = {};
+    rig.state[n] = { x: $('rjx').value * DEG, y: $('rjy').value * DEG,
+                     z: $('rjz').value * DEG };
+    rig.preset = 'none';
+    $('pose').value = 'none';
+    poseDirty = true;
+  };
+  sel.onchange = () => { $('rjx').value = 0; $('rjy').value = 0; $('rjz').value = 0;
+                         $('rjxV').textContent = 0; $('rjyV').textContent = 0;
+                         $('rjzV').textContent = 0; syncJoint(); };
+  for (const [id, out] of [['rjx', 'rjxV'], ['rjy', 'rjyV'], ['rjz', 'rjzV']]) {
+    $(id).oninput = () => { $(out).textContent = $(id).value; syncJoint(); };
+  }
+  $('skel').onchange = e => { skeletonHelper.visible = e.target.checked; };
+  applyPose();
+}
+
+function applyPose() {
+  if (!rig) return;
+  for (const b of rig.order) {
+    const bind = rig.base.get(b.uuid);
+    b.quaternion.copy(bind.quaternion);
+    b.position.copy(bind.position);
+  }
+  root.updateMatrixWorld(true);
+  const preset = PRESETS[rig.preset] || {};
+  for (const name of (preset.joints || [])) {
+    const b = rig.byName[name];
+    let h = preset.axis || HINGES[name]?.local;
+    if (preset.dynamicAxis === 'forearm' && b?.parent) {
+      const d = b.getWorldPosition(new THREE.Vector3()).sub(b.parent.getWorldPosition(new THREE.Vector3())).normalize();
+      h = b.worldToLocal(b.getWorldPosition(new THREE.Vector3()).add(d)).sub(b.worldToLocal(b.getWorldPosition(new THREE.Vector3()))).normalize().toArray();
+    }
+    if (!b || !h) continue;
+    b.rotateOnAxis(new THREE.Vector3(h[0], h[1], h[2]).normalize(), preset.mag * DEG);
+    root.updateMatrixWorld(true);
+  }
+  for (const [name, r] of Object.entries(rig.state)) {
+    const b = rig.byName[name];
+    if (!b) continue;
+    if (r.x) { b.rotateOnWorldAxis(AX.x, r.x); root.updateMatrixWorld(true); }
+    if (r.y) { b.rotateOnWorldAxis(AX.y, r.y); root.updateMatrixWorld(true); }
+    if (r.z) { b.rotateOnWorldAxis(AX.z, r.z); root.updateMatrixWorld(true); }
+  }
+  applyHelpers(rig.helpers);
+  poseDirty = false;
+  if (window.__dbg) window.__dbg.rig = rig;
+}
+
+// ---------------------------------------------------------------- UI
+const $ = id => document.getElementById(id);
+for (const b of document.querySelectorAll('button[data-view]'))
+  b.onclick = () => applyView(b.dataset.view, false);
+$('spin').onchange = e => { autoSpin = e.target.checked; };
+$('look').onchange = e => applyLook(e.target.value);
+$('hair').onchange = e => applyHair(e.target.value);
+$('env').oninput = () => { applyEnv(); };
+$('exp').oninput = () => {
+  renderer.toneMappingExposure = parseFloat($('exp').value);
+  $('expV').textContent = parseFloat($('exp').value).toFixed(2);
+};
+$('reset').onclick = () => {
+  applyLook(START_LOOK); applyView('front', true);
+  if (rig) { rig.preset = 'none'; rig.state = {}; $('pose').value = 'none';
+    for (const id of ['rjx', 'rjy', 'rjz']) { $(id).value = 0; $(id + 'V').textContent = '0'; }
+    poseDirty = true; }
+};
+
+// drag to orbit, wheel to zoom
+let drag = null;
+renderer.domElement.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; });
+addEventListener('pointerup', () => drag = null);
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  azimuth -= (e.clientX - drag[0]) * 0.006;
+  elevation = Math.max(-0.35, Math.min(1.15, elevation + (e.clientY - drag[1]) * 0.006));
+  drag = [e.clientX, e.clientY];
+  autoSpin = false; $('spin').checked = false;
+  updateCamera();
+});
+renderer.domElement.addEventListener('wheel', e => {
+  e.preventDefault();
+  dist = Math.max(0.06 * Hgt, Math.min(6 * Hgt, dist * Math.exp(e.deltaY * 0.001)));
+  updateCamera();
+}, { passive: false });
+
+function resize() {
+  let w = innerWidth, h = innerHeight;
+  if (SHOT) { const s = Math.min(w, h); w = h = s; }
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  gradePass.uniforms.aspect.value = w / h;
+}
+addEventListener('resize', resize);
+resize();
+
+function renderFrame() {
+  if (look === 'game') {
+    gradePass.uniforms.time.value = (gradePass.uniforms.time.value + 0.37) % 100;
+    composer.render();
+  } else {
+    renderer.render(scene, camera);
+  }
+}
+
+// ---------------------------------------------------------------- load
+const loader = new GLTFLoader();
+fetch('./hinges_stored.json').then(r => { if (!r.ok) throw new Error('hinges_stored.json not found'); return r.json(); })
+.then(table => { Object.assign(HINGES, table.joints || {});
+  PRESETS.fingers.joints = Object.keys(HINGES).filter(n => /_(index|middle|ring|pinky)_0[12]$/.test(n));
+  return fetch('./helper_rules.json')
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+})
+.then(spec => { HELPER_SPEC = spec;
+  loader.load(MODEL, gltf => {
+  root = gltf.scene;
+  spin = new THREE.Group();
+  spin.add(root);
+  scene.add(spin);
+  prepareMaterials(root);
+  box.setFromObject(root);
+  box.getCenter(center);
+  const size = box.getSize(new THREE.Vector3());
+  Hgt = size.y;
+  if (START_ROT) spin.rotation.y = START_ROT * Math.PI / 180;
+  // camera is placed after the environment load too, but the model can already show
+  applyLook(START_LOOK);
+  applyView(START_VIEW, H.has('view') ? false : !SHOT);
+  applyHair(START_HAIR);
+
+  // keep the key/rim/overhead aimed at the model
+  key.target.position.copy(center); scene.add(key.target);
+  rim.target.position.copy(center); scene.add(rim.target);
+  fill.target.position.copy(center); scene.add(fill.target);
+  top.target.position.copy(center); scene.add(top.target);
+  top.position.copy(center).add(new THREE.Vector3(-1.8, 3.2, -1.4));
+
+  let tris = 0, mats = new Set();
+  root.traverse(o => {
+    if (!o.isMesh || o.userData.softPass) return;
+    mats.add(o.material);
+    const g = o.geometry;
+    tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+  });
+  info = {
+    height: Hgt, box: box, materials: [...mats].map(m => m.name),
+    triangles: Math.round(tris),
+    normalScales: [...mats].filter(m => m.normalMap).map(m => [m.name, m.normalScale.x, m.normalScale.y]),
+    alphaModes: [...mats].filter(m => m.alphaTest > 0 || m.transparent).map(m => [m.name, m.alphaTest, m.transparent]),
+    hair: hairEntries.map(e => ({
+      family: e.family, glbCut: e.glbCut, maskCut: e.maskCut, pass1Cut: e.pass1Cut,
+      twoPass: !!e.pass2, anisotropy: e.pass1.anisotropy,
+      anisotropyRotation: e.pass1.anisotropyRotation,
+      specularColor: e.pass1.specularColor.getHexString(),
+      specularIntensity: e.pass1.specularIntensity, envMapIntensity: e.pass1.envMapIntensity,
+      anisoRot: e.pass1.anisotropyRotation, tint: HAIR_TINT,
+    })),
+  };
+  window.__info = info;
+  window.__dbg = { THREE, scene, camera, renderer, composer, root, spin, gradePass, bloomPass,
+                   top, applyView, applyLook, applyLightLevels, applyHair, setHairColor,
+                   hairEntries, stdMaterials };
+
+  if (RIGGED) setupRig(gltf);
+  $('stat').textContent = info.triangles.toLocaleString() + ' tris · ' + mats.size + ' materials';
+  if (VIEWER_TITLE) {
+    const t = document.querySelector('#title b');
+    if (t) t.textContent = VIEWER_TITLE;
+    const k = document.querySelector('#title .k');
+    if (k) k.textContent = 'Orbit: drag · zoom: wheel · skeleton and pose presets below.';
+    document.title = VIEWER_TITLE;
+  }
+  renderPass = new RenderPass(scene, camera);
+  composer.addPass(renderPass);
+  composer.addPass(bloomPass);
+  composer.addPass(new OutputPass());
+  composer.addPass(gradePass);
+
+  $('loading').classList.add('hide');
+  if (SHOT) {
+    // one deterministic frame for the screenshot harness
+    renderer.setAnimationLoop(null);
+    applyPose();
+    requestAnimationFrame(() => {
+      renderFrame();
+      requestAnimationFrame(() => { renderFrame(); window.__shotReady = true; });
+    });
+  } else {
+    let last = performance.now();
+    renderer.setAnimationLoop(t => {
+      if (poseDirty) applyPose();
+      const dt = Math.min((t - last) / 1000, 0.05); last = t;
+      if (autoSpin) { azimuth += dt * 0.32; updateCamera(); }
+      renderFrame();
+    });
+  }
+}, e => {
+  if (e.total) document.querySelector('#bar i').style.width = (100 * e.loaded / e.total) + '%';
+}, err => {
+  const el = $('err'); el.style.display = 'block';
+  el.textContent = location.protocol === 'file:'
+    ? 'Serve this folder over HTTP (serve.bat), not file://.'
+    : 'Could not load the model: ' + (err && err.message || err);
+});
+}).catch(err => { const el = $('err'); el.style.display = 'block'; el.textContent = 'Could not load viewer data: ' + err.message; });
+</script>
+</body>
+</html>

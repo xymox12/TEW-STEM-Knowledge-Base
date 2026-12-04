@@ -1,0 +1,8 @@
+# The Evil Within map export -- Python 3.9+
+numpy
+pillow
+# textures only (virtual-texture page decoder emulation)
+unicorn
+pefile
+# optional: decoder fault messages, extras/disasm.py
+capstone

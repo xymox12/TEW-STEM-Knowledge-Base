@@ -1,0 +1,18 @@
+# Line endings (2026-11-30, release prep)
+#
+# Store and check out every file byte for byte: no CRLF/LF conversion on any
+# platform, whatever core.autocrlf is set to. The KB has 225 LF files, 16 CRLF
+# files and 8 files with mixed endings (the open_items.csv rows keep the ending
+# each row was written with), and some notes cite sha256 values of files. A
+# conversion would rewrite those files on the next commit or checkout and break
+# byte comparisons; `-text` prevents that.
+#
+# New files should use LF. Keep a file's existing endings when editing it.
+* -text
+
+# Binary assets never diffed as text.
+*.png  binary
+*.jpg  binary
+*.glb  binary
+*.bin  binary
+*.pdf  binary

@@ -1,0 +1,22 @@
+{
+  "name": "ch1_longcoat_clothes",
+  "description": "Chapter 1 only: the painted clothes sheet (waistcoat, shirt, tie, trousers) of the long coat outfit, written into the an_emergency_call atlas. Nothing else is edited. The model, the coat and the boots routes are not touched.",
+  "chapters": ["an_emergency_call"],
+  "include_other_characters": false,
+  "include_damage_belt": false,
+  "clothes_damage_c": false,
+  "allow_overlap": false,
+  "overlap_pages": [],
+  "qp": 100,
+  "backup": { "default": "delta" },
+  "edits": [
+    {
+      "material": "pl0020_clothes_c_ng",
+      "source": "${LOCAL}/art/clothes/pl0020_clothes_user_composite.png",
+      "mask": "${LOCAL}/art/clothes/user_mask.png",
+      "categories": ["clothes_user"],
+      "chapters": ["an_emergency_call"],
+      "promote_constant": true
+    }
+  ]
+}

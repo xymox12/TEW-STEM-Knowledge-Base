@@ -1,0 +1,65 @@
+{
+  "name": "full_real_2026-11-24",
+  "description": "One combined install (C6): the raincoat real art (coat dry segment 0 + wet segment 4, user-painted pl0020 clothes sheet, clothes B7 tiles, damage C, real accessories) plus the user's painted 2026-11-20 face on every Sebastian face record. pl0000_head_c_ng (default outfit) gets the user's face plus the game's grime as a per-channel multiplicative ratio (pl0000 stock / pl0020 stock, the two stock sheets differ only in the painted dirt/grazes/scrape); pl0020_head_c_ng (long coat) and pl0011_face_c_ng (coat cutscene) get the user's face clean. The stock teeth and tongue blocks stay stock on all three (the source has a 3-row teeth layout vs the stock 4 rows), taken from the meshes that sample them; skin, scar, eyebrows, moustache, ears, lips and eyes come from the user's sheet. The installer mask is the 3,141,237 px UV coverage of the sheets' meshes. Both heads and the pl0011 face are in the common atlas; ch1/modelviewer keep the user clothes and ch5 keeps the metal accessories.",
+  "chapters": ["common", "an_emergency_call", "modelviewer", "Inner_Recesses"],
+  "include_other_characters": false,
+  "include_damage_belt": false,
+  "clothes_damage_c": true,
+  "clothes_tiles": "${WORK}/vt_real/tiles",
+  "damage_tiles": "${WORK}/damage/b7/tiles_C",
+  "allow_overlap": false,
+  "overlap_pages": [],
+  "qp": 100,
+  "backup": {
+    "common": "full",
+    "default": "delta"
+  },
+  "edits": [
+    {
+      "material": "pl0000_tools_c_ng",
+      "source": "${WORK}/accessories/export/pl0000_tools_c_ng.png",
+      "accessories": ["boots", "belt", "holster", "straps", "pouches", "vest_buttons"]
+    },
+    {
+      "material": "pl0000_tools_metal_c_ng",
+      "source_dir": "${WORK}/accessories/export/pl0000_tools_metal_c_ng_chapters",
+      "accessories": ["fittings", "belt_buckle", "holster_ring"],
+      "chapters": ["Inner_Recesses"]
+    },
+    {
+      "material": "pl0020_coat_c_ng",
+      "source": "${WORK}/raincoat/user_art/pl0020_coat_charcoal_teal_RGBA.png",
+      "second_source": "${WORK}/raincoat/user_art/pl0020_coat_charcoal_teal_second_colour_RGB.png",
+      "categories": ["coat_body", "coat_sym", "coat_front", "coat_buttons"]
+    },
+    {
+      "material": "pl0020_clothes_c_ng",
+      "source": "${WORK}/raincoat/export/clothes_user/pl0020_clothes_user_composite.png",
+      "mask": "${WORK}/raincoat/export/clothes_user/user_mask.png",
+      "categories": ["clothes_user"],
+      "chapters": ["an_emergency_call", "modelviewer"],
+      "promote_constant": true
+    },
+    {
+      "material": "pl0000_head_c_ng",
+      "source": "${WORK}/head_stage/pl0000_head_edited_1920.png",
+      "mask": "${WORK}/head_stage/head_coverage_mask.png",
+      "categories": ["head"],
+      "chapters": ["common"]
+    },
+    {
+      "material": "pl0020_head_c_ng",
+      "source": "${WORK}/head_stage/pl0020_head_edited_1920.png",
+      "mask": "${WORK}/head_stage/head_coverage_mask.png",
+      "categories": ["head"],
+      "chapters": ["common"]
+    },
+    {
+      "material": "pl0011_face_c_ng",
+      "source": "${WORK}/head_stage/pl0011_face_edited_1920.png",
+      "mask": "${WORK}/head_stage/head_coverage_mask.png",
+      "categories": ["head"],
+      "chapters": ["common"]
+    }
+  ]
+}

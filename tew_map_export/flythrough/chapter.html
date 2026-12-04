@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Evil Within — chapter fly-through</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0d10; --panel:#151a20; --line:#2a323d; --text:#e6e9ee; --muted:#98a2b3; }
+  html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--text);
+               font:13px/1.4 "Segoe UI", system-ui, sans-serif; }
+  canvas { display:block; }
+  #hud { position:fixed; left:12px; top:12px; padding:10px 12px; background:rgba(21,26,32,.9);
+         border:1px solid var(--line); border-radius:8px; max-width:min(520px, 80vw); }
+  #hud b { font-weight:600; }
+  #hud .meta { color:var(--muted); margin-top:4px; }
+  #hud .hint { color:var(--muted); margin-top:6px; font-size:12px; }
+  #bar { position:fixed; left:0; right:0; bottom:0; display:flex; gap:8px; align-items:center;
+         padding:8px 12px; background:rgba(21,26,32,.92); border-top:1px solid var(--line); }
+  #bar button { background:#202833; color:var(--text); border:1px solid var(--line); border-radius:6px;
+                padding:6px 10px; cursor:pointer; }
+  #bar button:hover { background:#2a3542; }
+  #bar label { color:var(--muted); display:flex; gap:6px; align-items:center; }
+  #loading { position:fixed; inset:0; display:flex; flex-direction:column; gap:12px;
+             align-items:center; justify-content:center; background:rgba(11,13,16,.92); z-index:5; }
+  #loading .t { font-size:15px; }
+  #loading .p { color:var(--muted); }
+  #err { color:#e08a7a; max-width:640px; text-align:center; display:none; white-space:pre-wrap; }
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js",
+  "three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<div id="loading"><div class="t">Loading chapter…</div><div class="p" id="prog"></div><div id="err"></div></div>
+<div id="hud">
+  <div><b id="title">Chapter</b></div>
+  <div class="meta" id="meta"></div>
+  <div class="hint">Drag to orbit · wheel to zoom to cursor · double-click to focus · right-drag to pan</div>
+</div>
+<div id="bar">
+  <button id="reset">Reset view</button>
+  <button id="top">Top view</button>
+  <label title="Off by default: the cap makes a chapter slow. On = the nearest N map lights (cap) to the camera"><input type="checkbox" id="maplights"> map lights</label>
+  <label>cap <input type="number" id="cap" min="0" max="256" step="1" value="16"
+         style="width:54px;background:#202833;color:var(--text);border:1px solid var(--line);border-radius:4px"></label>
+  <label title="Spin the ceiling fans (about 70 rpm)"><input type="checkbox" id="fans" checked> fans</label>
+  <label title="Shadow maps for the game's shadow-casting lights beside the fans"><input type="checkbox" id="fanshadows" checked> fan shadows</label>
+  <label title="Darkness of the fan blade shadows (0 none, 1 full). Each shadow light is split into a shadow-casting part and a plain twin, total light unchanged">shadow str <input id="fanshk" type="range" min="0" max="1" step="0.01" value="0.35" style="width:70px"><output id="fanshkV">0.35</output></label>
+  <label title="Per-axis light volumes (game lightRadius x,y,z) instead of one spherical range (max radius): each light's cutoff is measured in its own ellipsoid. URL token -noellipse (in the hash or ?noellipse) starts with it off. window.__ellipse: summary + reach(name)"><input type="checkbox" id="ellipse" checked> ellipsoid falloff</label>
+  <label title="Keep point lights 0.25 units from walls, ceilings and floors (static architecture only)"><input type="checkbox" id="clamp" checked> clamp</label>
+  <label><input type="checkbox" id="bloom" checked> bloom</label>
+  <label title="Bloom strength 0 to 1.5 (quadratic slider, fine steps near 0). Threshold sets which brightness starts to bloom">bloom str <input id="bloomk" type="range" min="0" max="1" step="0.01" style="width:70px"><output id="bloomkV"></output></label>
+  <label title="Bloom threshold 0.5 to 3.0 (linear HDR brightness before exposure). Lower = more surfaces bloom">bloom thr <input id="bloomth" type="range" min="0" max="1" step="0.01" style="width:70px"><output id="bloomthV"></output></label>
+  <label title="Multiplier on emissive materials (lit panels, screens), 0 to 2">glow <input id="glow" type="range" min="0" max="2" step="0.05" value="1" style="width:70px"><output id="glowV">1.00</output></label>
+  <label><input type="checkbox" id="fill" checked> fill</label>
+  <label><input type="checkbox" id="wire"> wireframe</label>
+  <span id="stats" style="color:var(--muted);margin-left:auto"></span>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './lib/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from './lib/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from './lib/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from './lib/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from './lib/addons/postprocessing/OutputPass.js';
+import { createMapLightController, createFanController, createEllipseFalloff } from './map_lights.js';
+
+const q = new URLSearchParams(location.search);
+const url = q.get('glb');
+const errEl = document.getElementById('err');
+const progEl = document.getElementById('prog');
+const loading = document.getElementById('loading');
+function fail(msg) {
+  errEl.textContent = String(msg || 'could not load the chapter');
+  errEl.style.display = 'block';
+  loading.querySelector('.t').textContent = 'Failed';
+  document.title = 'ERR ' + (msg || 'load');
+}
+if (!url) fail('No glb= parameter. The GUI supplies it; for a manual check use ?glb=../stage7/<file>.glb.');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;               // only the lights next to ceiling fans cast (see createFanController)
+renderer.shadowMap.type = THREE.PCFShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0d10);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 20000);
+const hemi = new THREE.HemisphereLight(0xbfd4ff, 0x20242a, 2.2);
+const sun = new THREE.DirectionalLight(0xfff2e0, 2.6);
+scene.add(hemi, sun);
+
+// Bloom: three.js's own EffectComposer/UnrealBloomPass, served from ./lib/addons.
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight),
+                                      0.12, 0.45, 2.0);   // strength (slider 'bloom str'), radius, threshold: only true highlights bloom
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+let bloomOn = true;
+
+let target = new THREE.Vector3();
+let spherical = new THREE.Spherical(10, Math.PI / 3, Math.PI / 4);
+let model = null;
+// The sky dome (hdrdome_* / kt_hdrdome_* meshes, node environment_sky_overcast_hdr_*, materials
+// materials/sky/*; about 800 x 1000 units) encloses the level. It stays visible, but it must not
+// count towards framing or picking: otherwise the orbit radius and the near/far planes follow the
+// dome, and wheel zoom and double-click land on its inner face instead of the level.
+const SKY_RE = /sky_overcast|hdrdome|hdrovercast|materials\/sky\//i;
+function isSkyMesh(o) {
+  if (o.name && SKY_RE.test(o.name)) return true;
+  const mats = Array.isArray(o.material) ? o.material : [o.material];
+  return mats.some(m => m && m.name && SKY_RE.test(m.name));
+}
+function markSky() {
+  let n = 0;
+  model.traverse(o => { if (o.isMesh && isSkyMesh(o)) { o.userData.sky = true; n++; } });
+  return n;
+}
+// Bounds of the level without the sky dome(s); falls back to the whole model if nothing else is left.
+function levelBox() {
+  const box = new THREE.Box3();
+  model.traverse(o => { if (o.isMesh && !o.userData.sky) box.expandByObject(o); });
+  return box.isEmpty() ? new THREE.Box3().setFromObject(model) : box;
+}
+let wire = false;
+let mapLightsOn = false;
+let lightCap = 16;
+let visibleMapLights = 0;
+const mapLights = createMapLightController({
+  scene, camera, cap: lightCap, enabled: mapLightsOn,
+  isOff: o => !!(o.userData && (o.userData.startOff || o.userData.off)),
+  onChange: info => {
+    visibleMapLights = info.visible;
+    window.__lights = info;
+  },
+});
+
+const fans = createFanController({ scene, spin: true, shadows: true, strength: 0.35 });
+const ellipse = createEllipseFalloff({ scene, enabled: !(/-?noellipse/.test(location.hash) || q.has('noellipse')) });
+document.getElementById('ellipse').checked = ellipse.info.enabled;
+window.__ellipse = { ctl: ellipse, get info() { return ellipse.info; }, lights: () => ellipse.summary(), reach: n => ellipse.reach(n), decayMix: k => ellipse.setDecayMix(k) };
+// slider scales: bloom strength = 1.5 * p^2 (0..1.5, default 0.12); glow is linear 0..2
+const bloomK = p => 1.5 * p * p;
+const emissiveMats = [];
+function applyBloomK() {
+  const el = document.getElementById('bloomk');
+  bloomPass.strength = bloomK(+el.value);
+  document.getElementById('bloomkV').textContent = bloomPass.strength.toFixed(2);
+  bloomPass.threshold = 0.5 + 2.5 * +document.getElementById('bloomth').value;
+  document.getElementById('bloomthV').textContent = bloomPass.threshold.toFixed(2);
+}
+function applyGlow() {
+  const k = +document.getElementById('glow').value;
+  document.getElementById('glowV').textContent = k.toFixed(2);
+  for (const m of emissiveMats) m.emissiveIntensity = (m.userData.emissiveBase ?? 1) * k;
+}
+function applyFanShK() {
+  const k = +document.getElementById('fanshk').value;
+  document.getElementById('fanshkV').textContent = k.toFixed(2);
+  fans.setStrength(k);
+}
+document.getElementById('bloomk').value = Math.sqrt(0.25 / 1.5); document.getElementById('bloomth').value = (1.4 - 0.5) / 2.5; applyBloomK();
+document.getElementById('bloomk').oninput = applyBloomK; document.getElementById('bloomth').oninput = applyBloomK;
+document.getElementById('glow').oninput = () => { applyGlow(); renderFrame(); };
+document.getElementById('fanshk').oninput = () => { applyFanShK(); renderFrame(); };
+function renderFrame() {
+  if (bloomOn) composer.render();
+  else renderer.render(scene, camera);
+}
+
+function applyCamera() {
+  const off = new THREE.Vector3().setFromSpherical(spherical);
+  camera.position.copy(target).add(off);
+  camera.lookAt(target);
+  mapLights.refresh();
+}
+function frame(box) {
+  cancelGlide(); pickCache = null;
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  target.copy(center);
+  const r = Math.max(0.5, size.length() / 2);
+  spherical.radius = r * 1.65;
+  camera.near = Math.max(0.01, r / 1000);
+  camera.far = Math.max(1000, r * 40);
+  camera.updateProjectionMatrix();
+  sun.position.copy(center).add(new THREE.Vector3(-r, r * 1.8, r * 0.7));
+  sun.target.position.copy(center);
+  scene.add(sun.target);
+  applyCamera();
+}
+
+// ---- simple orbit / pan ---------------------------------------------------
+let down = false, panning = false, px = 0, py = 0;
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+renderer.domElement.addEventListener('pointerdown', e => {
+  down = true; panning = e.button === 2; px = e.clientX; py = e.clientY;
+  cancelGlide(); pickCache = null;
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  down = false; renderer.domElement.releasePointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!down) return;
+  pickCache = null;
+  const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
+  if (panning) {
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    const k = spherical.radius * 0.0015;
+    target.addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
+  } else {
+    spherical.theta -= dx * 0.005;
+    spherical.phi = THREE.MathUtils.clamp(spherical.phi - dy * 0.005, 0.02, Math.PI - 0.02);
+  }
+  applyCamera();
+});
+// ---- zoom toward the cursor, double-click to focus --------------------------
+// Picks use THREE.Raycaster against the visible meshes of the loaded model (instanced meshes
+// are raycast per instance by three r160). They run only on wheel frames and double-clicks,
+// never per frame. A wheel hit is reused while the cursor stays put: dollying toward the hit
+// keeps it on the same view ray.
+const RMIN = 0.05;                         // smallest orbit radius (map units)
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+let pickCache = null;                      // { x, y, p }: last wheel hit at this cursor position
+let glide = null;                          // double-click focus glide
+function pickAt(clientX, clientY) {
+  if (!model) return null;
+  const rect = renderer.domElement.getBoundingClientRect();
+  ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+  camera.updateMatrixWorld();
+  raycaster.setFromCamera(ndc, camera);
+  const meshes = [];
+  model.traverseVisible(o => { if (o.isMesh && !o.userData.sky) meshes.push(o); });   // the sky dome is never a pick target
+  const hit = raycaster.intersectObjects(meshes, false)[0];
+  return hit ? hit.point.clone() : null;
+}
+function cancelGlide() { glide = null; }
+// Sets camera and target together. The orbit radius never drops below RMIN: at the minimum
+// the target is pushed forward along the view direction instead.
+function setView(newCam, newT) {
+  const fwd = camera.getWorldDirection(new THREE.Vector3());
+  if (newCam.distanceTo(newT) < RMIN) newT = newCam.clone().addScaledVector(fwd, RMIN);
+  target.copy(newT);
+  spherical.setFromVector3(newCam.clone().sub(newT));
+  applyCamera();
+}
+// f < 1 zooms in, f > 1 zooms out.
+function zoomToward(f, x, y) {
+  const cam = camera.position.clone();
+  let P = null;
+  if (pickCache && pickCache.p && pickCache.x === x && pickCache.y === y) P = pickCache.p;
+  else { P = pickAt(x, y); pickCache = { x, y, p: P }; }
+  if (P) {
+    // dolly camera and target toward P by the same factor: the orbit radius scales by f
+    const newCam = P.clone().add(cam.sub(P).multiplyScalar(f));
+    const newT = target.clone().add(P.clone().sub(target).multiplyScalar(1 - f));
+    setView(newCam, newT);
+  } else {
+    // nothing under the cursor: fly along the view ray by a step proportional to the radius
+    const fwd = camera.getWorldDirection(new THREE.Vector3());
+    setView(cam.addScaledVector(fwd, spherical.radius * (1 - f)), target.clone());
+  }
+}
+const wheel = { acc: 0, x: 0, y: 0, raf: 0 };
+function applyWheel() {
+  wheel.raf = 0;
+  const f = Math.exp(wheel.acc * 0.0012);
+  wheel.acc = 0;
+  zoomToward(f, wheel.x, wheel.y);
+}
+renderer.domElement.addEventListener('wheel', e => {
+  e.preventDefault();
+  cancelGlide();
+  wheel.acc += e.deltaY; wheel.x = e.clientX; wheel.y = e.clientY;
+  if (!wheel.raf) wheel.raf = requestAnimationFrame(applyWheel);   // one pick per frame at most
+}, { passive: false });
+renderer.domElement.addEventListener('dblclick', e => {
+  const P = pickAt(e.clientX, e.clientY);
+  if (!P) return;                                                  // no hit: nothing happens
+  const r0 = spherical.radius;
+  glide = { t0: performance.now(), dur: 400, from: target.clone(), to: P,
+            r0, r1: THREE.MathUtils.clamp(r0, 1, 10) };
+  pickCache = null;
+});
+// Called from the animation loop (which already renders every frame).
+function stepGlide(t) {
+  if (!glide) return;
+  const k = Math.min(1, (t - glide.t0) / glide.dur);
+  const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;   // ease in-out cubic
+  target.lerpVectors(glide.from, glide.to, e);
+  spherical.radius = glide.r0 + (glide.r1 - glide.r0) * e;               // direction kept
+  applyCamera();
+  if (k >= 1) glide = null;
+}
+addEventListener('resize', () => {
+  pickCache = null;
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+  bloomPass.setSize(innerWidth, innerHeight);
+});
+
+document.getElementById('reset').onclick = () => {
+  if (model) frame(levelBox());
+};
+document.getElementById('top').onclick = () => {
+  cancelGlide(); pickCache = null;
+  spherical.phi = 0.03; spherical.theta = 0; applyCamera();
+};
+document.getElementById('fill').onchange = e => {
+  hemi.visible = sun.visible = e.target.checked;
+};
+document.getElementById('maplights').onchange = e => {
+  mapLightsOn = mapLights.setEnabled(e.target.checked);
+  renderFrame();
+};
+document.getElementById('cap').onchange = e => {
+  const n = Math.max(0, Math.min(256, parseInt(e.target.value || '0', 10) || 0));
+  e.target.value = n;
+  lightCap = mapLights.setCap(n);
+  renderFrame();
+};
+document.getElementById('fans').onchange = e => { fans.setSpin(e.target.checked); renderFrame(); };
+document.getElementById('fanshadows').onchange = e => { fans.setShadows(e.target.checked); renderFrame(); };
+document.getElementById('clamp').onchange = e => { mapLights.setClamp(e.target.checked); renderFrame(); };
+document.getElementById('ellipse').onchange = e => { ellipse.setEnabled(e.target.checked); renderFrame(); };
+document.getElementById('bloom').onchange = e => {
+  bloomOn = e.target.checked;
+  renderFrame();
+};
+document.getElementById('wire').onchange = e => {
+  wire = e.target.checked;
+  scene.traverse(o => {
+    if (o.isMesh) {
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) if (m) m.wireframe = wire;
+    }
+  });
+};
+
+if (url) {
+  new GLTFLoader().load(url, gltf => {
+    model = gltf.scene;
+    scene.add(model);
+    const skyCount = markSky();
+    ellipse.patch(model);
+    let meshes = 0, materials = new Set(), tris = 0;
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      meshes++;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) if (m) materials.add(m.name || '(unnamed)');
+      const g = o.geometry;
+      if (g && g.index) tris += g.index.count / 3;
+      else if (g && g.attributes.position) tris += g.attributes.position.count / 3;
+    });
+    mapLights.collect();
+    model.traverse(o => { if (!o.isMesh) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material]))
+      if (m && m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0 && !emissiveMats.includes(m)) { m.userData.emissiveBase = m.emissiveIntensity; emissiveMats.push(m); } });
+    applyGlow();
+    window.__fansInfo = fans.collect();
+    applyFanShK();
+    window.__fans = fans;
+    const box = new THREE.Box3().setFromObject(model);
+    const lb = levelBox();
+    frame(lb);
+    window.__sky = { meshes: skyCount, level: lb.getSize(new THREE.Vector3()).toArray() };
+    const size = box.getSize(new THREE.Vector3());
+    document.getElementById('meta').textContent =
+      `${meshes} meshes · ${materials.size} materials · ${Math.round(tris).toLocaleString()} triangles · ` +
+      `scene ${size.x.toFixed(0)}×${size.y.toFixed(0)}×${size.z.toFixed(0)} units`;
+    document.getElementById('stats').textContent = url.split('/').pop();
+    const t = q.get('title');
+    if (t) document.getElementById('title').textContent = t;
+    else document.getElementById('title').textContent = url.split('/').pop();
+    document.title = 'READY ' + size.toArray().map(v => v.toFixed(1)).join(' ');
+    loading.style.display = 'none';
+    window.__info = { size: size.toArray(), center: box.getCenter(new THREE.Vector3()).toArray(),
+                      meshes, materials: materials.size, triangles: Math.round(tris) };
+    window.__scene = scene;
+    window.__model = model;
+    window.__THREE = THREE;
+    window.__snap = (w, h, type, quality) => {
+      renderer.setSize(w, h, false);
+      composer.setSize(w, h);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderFrame();
+      return renderer.domElement.toDataURL(type || 'image/jpeg', quality === undefined ? 0.92 : quality);
+    };
+    window.__view = (x, y, z, dist, dx, dy, dz) => {
+      cancelGlide(); pickCache = null;
+      target.set(x, y, z);
+      const d = new THREE.Vector3(dx || 0.7, dy || 0.7, dz || 0.7).normalize();
+      const off = d.multiplyScalar(dist || spherical.radius);
+      camera.position.copy(target).add(off);
+      camera.lookAt(target);
+      spherical.setFromVector3(off);
+      mapLights.refresh();
+      renderFrame();
+      return 'ok';
+    };
+    window.__setCap = n => {
+      lightCap = mapLights.setCap(n);
+      const el = document.getElementById('cap');
+      if (el) el.value = lightCap;
+      renderFrame();
+      return lightCap;
+    };
+    window.__setMapLights = on => {
+      mapLightsOn = mapLights.setEnabled(on);
+      const el = document.getElementById('maplights');
+      if (el) el.checked = mapLightsOn;
+      renderFrame();
+      return mapLightsOn;
+    };
+    window.__setBloom = on => {
+      bloomOn = !!on;
+      const el = document.getElementById('bloom');
+      if (el) el.checked = bloomOn;
+      renderFrame();
+      return bloomOn;
+    };
+    window.__setFill = on => {
+      hemi.visible = sun.visible = !!on;
+      const el = document.getElementById('fill');
+      if (el) el.checked = !!on;
+      renderFrame();
+      return !!on;
+    };
+    window.__setExposure = v => {
+      renderer.toneMappingExposure = Math.max(0.05, Math.min(5, +v || 1.05));
+      renderFrame();
+      return renderer.toneMappingExposure;
+    };
+    window.__setBloomStrength = v => {
+      bloomPass.strength = Math.max(0, Math.min(5, +v || 0));
+      document.getElementById('bloomk').value = Math.sqrt(bloomPass.strength / 1.5); document.getElementById('bloomkV').textContent = bloomPass.strength.toFixed(2);
+      renderFrame();
+      return bloomPass.strength;
+    };
+    window.__applyLightCap = () => mapLights.refresh();
+    window.__render = renderFrame;
+    window.__bench = (n) => {
+      n = Math.max(1, Math.min(200, n | 0 || 30));
+      const gl = renderer.getContext();
+      const t0 = performance.now();
+      for (let i = 0; i < n; i++) renderFrame();
+      gl.finish();
+      const ms = (performance.now() - t0) / n;
+      return { frames: n, ms_per_frame: ms, fps: 1000 / ms };
+    };
+    renderFrame();
+  }, e => {
+    if (e.lengthComputable) progEl.textContent = `${Math.round(100 * e.loaded / e.total)}% of ${(e.total / 1e6).toFixed(0)} MB`;
+    else progEl.textContent = `${(e.loaded / 1e6).toFixed(0)} MB`;
+  }, e => fail('Could not load ' + url + ': ' + (e && e.message || e)));
+}
+
+let fpsFrames = 0, fpsT0 = performance.now(), fps = 0;
+let lastT = performance.now();
+renderer.setAnimationLoop(() => {
+  const t = performance.now();
+  fans.update((t - lastT) / 1000); lastT = t;          // real elapsed time: frame-rate independent
+  stepGlide(t);
+  renderFrame();
+  fpsFrames++;
+  const now = performance.now();
+  if (now - fpsT0 >= 500) {
+    fps = fpsFrames * 1000 / (now - fpsT0);
+    fpsFrames = 0; fpsT0 = now;
+    window.__fps = fps;
+    const el = document.getElementById('stats');
+    if (el) {
+      el.textContent = `${fps.toFixed(0)} fps · ${visibleMapLights} map lights`
+        + ` (cap ${lightCap})` + (bloomOn ? ' · bloom' : '');
+    }
+  }
+});
+</script>
+</body>
+</html>

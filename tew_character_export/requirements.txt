@@ -1,0 +1,8 @@
+# The Evil Within character export -- Python 3.9+
+numpy
+pillow
+# virtual-texture page decoder emulation (the game executable is never run)
+unicorn
+pefile
+# optional: decoder fault messages (disassembly of the faulting instruction)
+capstone

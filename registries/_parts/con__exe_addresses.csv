@@ -1,0 +1,63 @@
+address,kind,name_or_role,meaning,evidence,source
+EvilWithin.exe,build,retail build fingerprint,"sha256 6310988039db58fc...14db, 39,395,328 B; all addresses below assume it",static (sandbox.md §1: matches tew_map_export README),tew_texture_import/docs/sandbox.md
+0x149C9EE40,VA (RVA 0x9C9EE40),productionMode (DAT_149c9ee40),global read by 194 sites; runtime value expected 3 (not read in game yet),static (gate_scan.txt: 3 writers),"tew_texture_import/docs/console_tools_check.md §1a, §1d; ce_session_1.md §1"
+0x140086060,VA,"FUN_140086060 idLib::SetProduction (idResourceManagerLocal init, vtable 0x141565248 slot 0x08)",chooses PROD_DEVELOPMENT (0) or PROD_PRODUCTION (4 then 3),static,tew_texture_import/docs/console_tools_check.md §1a
+0x140087D60,VA,FUN_140087D60 (via [vtable+0x58]=0x1415652A0),always takes production branch; only return is return 1,static,tew_texture_import/docs/console_tools_check.md §1a
+0x140086151,VA,productionMode writer = 0,dead branch in this build,static (gate_scan),tew_texture_import/docs/console_tools_check.md §1d
+0x14008617A,VA,productionMode writer = 4,production branch,static (gate_scan),tew_texture_import/docs/console_tools_check.md §1d
+0x140086195,VA,productionMode writer = 3,"production branch, final value",static (gate_scan),tew_texture_import/docs/console_tools_check.md §1d
+0x140084D90,VA,FUN_140084D90 loose-file open wrapper,loose-first only when loadLooseFiles != 0 and productionMode <= 2,static,tew_texture_import/docs/console_tools_check.md §3
+0x140084D9F,VA,read site resource_loadLooseFiles,"cmp [0x1428CD4D8],0",static,tew_texture_import/docs/console_tools_check.md §3
+0x140084DAB,VA,"cmp productionMode, 3",productionMode >= 3 check,static,tew_texture_import/docs/ce_session_1.md §2
+0x140084DB2,VA (EvilWithin.exe+84DB2),"jge gate, patch A site",bytes 7D 74 -> 90 90 disables gate (memory only; not run),static; patch NOT applied (CE session not run),tew_texture_import/docs/ce_session_1.md §2
+0x1428CD4D8,VA,cached resource_loadLooseFiles,written only via cvar object; expected 1,static,tew_texture_import/docs/console_tools_check.md §1d
+0x1428CD458,VA,cached resource_dumpfiles,0 writers outside cvar object,static,tew_texture_import/docs/console_tools_check.md §1d
+0x14294D518,VA (EvilWithin.exe+294D518),cached image_allowreloads,expected 0; CE §5 would set 1,static,"tew_texture_import/docs/console_tools_check.md §1d; ce_session_1.md §1,§5"
+0x14022CAE0,VA,image_allowreloads read site (FUN_14022cac0),reload gate when productionMode != 0,static,tew_texture_import/docs/console_tools_check.md §2
+0x149C9D440,VA,com_production cvar object,flags 0x2; reads 0,static,tew_texture_import/docs/console_tools_check.md §1a
+0x149C9D468,VA,cached com_production,no xrefs,static,tew_texture_import/docs/console_tools_check.md §1a
+0x1422588E0,VA,com_forcePreproduction cvar object,flags 0x4001 (command line only); reads 0,static,tew_texture_import/docs/console_tools_check.md §1a
+0x142258908,VA,cached com_forcePreproduction,no xrefs,static,tew_texture_import/docs/console_tools_check.md §1a
+0x142257340,VA,com_productionTestBuild cvar object,flags 0x1; only read FUN_14003fde0,static,tew_texture_import/docs/console_tools_check.md §1a
+0x14003FDE0,VA,FUN_14003fde0 (return cvar != 0),slot in other vtable 0x141552478; not on SetProduction path,static,tew_texture_import/docs/console_tools_check.md §1a
+0x140D4D320,VA,console set handler,"gate: 0x4000, 0x8000, then (3<productionMode) or 0x10; else silent return",static,tew_texture_import/docs/console_tools_check.md §1
+0x140D4D4A0,VA,console toggle handler,same gate as set,static,tew_texture_import/docs/console_tools_check.md §1
+0x140D4C1A0,VA,FUN_140d4c1a0 public cvar setter,"cvar vtable 0x1417B3768 slot 0x28; calls FUN_140d4bd00(cvar,val,force=1)",static,tew_texture_import/docs/console_tools_check.md §1b
+0x140D4BD00,VA,FUN_140d4bd00 cvar value apply,applies 0x4000/0x8000/production checks only when force==0,static,tew_texture_import/docs/console_tools_check.md §1b
+0x140D4A150,VA,FUN_140d4a150 bare 'name value' fallback,cvar vtable slot 0x68; force=0 (gated),static,tew_texture_import/docs/console_tools_check.md §1b
+0x140D495C0,VA,FUN_140d495c0 cvar registration,calls FUN_140d4aab0,static,tew_texture_import/docs/console_tools_check.md §1
+0x140D4AAB0,VA,FUN_140d4aab0 flag store,stores flags at obj+0x48 after 0x1c010 adjustment,static,tew_texture_import/docs/console_tools_check.md §1
+0x140D5AFB0,VA,FUN_140d5afb0 command dispatcher,"walks command list, case-insensitive, no production or cheat check",static,tew_texture_import/docs/console_tools_check.md §1c
+0x140A2B800,VA,empty stub handler,body is 'return'; used by 10 no-op stubs,static (console_cmds.md),console_cmds.md §stubs
+0x141550388,VA,removed-notice format string,CONSOLE COMMAND REMOVED IN SHIPPING RETAIL: %s %s,static,tew_texture_import/docs/console_tools_check.md §2
+0x1402377C0,VA,FUN_1402377C0 image command registration,"registers listImages, findImageInMaterial, writeImage, testImage, reloadNonVirtualMaterials",static,tew_texture_import/docs/console_tools_check.md §2
+0x140237890,VA,listImages handler,modes: unloaded scratch files cubes covers isolated block active sorted touched classify oversized,static,tew_texture_import/docs/console_tools_check.md §2
+0x1402373B0,VA,findImageInMaterial handler,1 arg (image name),static,tew_texture_import/docs/console_tools_check.md §2
+0x140238CD0,VA,writeImage handler,writeImage <destFile> <imageName>; writes TGA,static,tew_texture_import/docs/console_tools_check.md §2
+0x140285440,VA,testImage handler,displays image on screen,static,tew_texture_import/docs/console_tools_check.md §2
+0x140238700,VA,reloadNonVirtualMaterials handler,re-checks image file times via FUN_14022cac0,static,tew_texture_import/docs/console_tools_check.md §2
+0x1402D4C00,VA,FUN_1402D4C00 (vt_setSource handler per C0 §2),ALSO named as the VT init that writes vt_filePath; see CON-06,"static, role conflict in C0 doc","tew_texture_import/docs/console_tools_check.md §2, §4"
+0x140042600,VA,find handler,finds console entries containing the search string,static,console_cmds.md; tew_texture_import/docs/console_tools_check.md §2
+0x140D4F4C0,VA,dir handler,directory listing (replaces removed List),static,tew_texture_import/docs/console_tools_check.md §2
+0x140D4F280,VA,dirtree handler,directory tree listing,static,tew_texture_import/docs/console_tools_check.md §2
+0x1415CAFF0,VA,SHGetKnownFolderPath helper for Saved Games,saves/config/log location resolved via Saved Games known folder,static,tew_texture_import/docs/sandbox.md §3a
+0x1417B3768,VA,cvar system vtable,slot 0x28 = FUN_140d4c1a0 (force setter),static,tew_texture_import/docs/console_tools_check.md §1b
+0x141565248,VA,idResourceManagerLocal vtable,slot 0x08 = SetProduction path,static,tew_texture_import/docs/console_tools_check.md §1a
+0x141552478,VA,other vtable containing FUN_14003fde0,not the SetProduction virtual,static,tew_texture_import/docs/console_tools_check.md §1a
+0x140065C6D,VA,idConsoleLocal::Init call that registers print sink,only caller of RegisterPrintListener,static (layer_logging.md),layer_logging.md
+0x140D47F00,VA,RegisterPrintListener,log writer never registered (layer_logging.md),static,layer_logging.md
+0x140041B89,VA,idCommonLocal::Shutdown call to writer Close,Close runs at shutdown; no open file if writer unlinked,static,layer_logging.md
+EvilWithin.exe+0x2258C68,RVA,idCommonLocal idLogFileWriter,writer object; vtable 0x1552188 (layer_logging.md),static,layer_logging.md
+EvilWithin.exe+0x226BF78,RVA,logFile cvar cached value,patched value 2 (write and flush),static (layer_logging.md),layer_logging.md
+EvilWithin.exe+0x226BFF8,RVA,logFile_SystemRunning cached value,patched value 1,static (layer_logging.md),layer_logging.md
+0x1400822FC,VA,resourceLoader_verbose read site,gates 'ResourceLoader: call load [%s]',static,tew_texture_import/docs/console_tools_check.md §2
+0x1400826F6,VA,resourceLoader_verbose read site,gates 'ResourceLoader: call delete [%s]',static,tew_texture_import/docs/console_tools_check.md §2
+0x1400806F1..0x140081CB3,VA,resource_showLoads read sites (8),value 2 prints idResourceList::Load,static,tew_texture_import/docs/console_tools_check.md §2
+"0x1400867A2, 0x14008695A",VA,resource_showLoadFileFromPackage read sites,prints per-file package name,static,tew_texture_import/docs/console_tools_check.md §2
+0x1400878B9,VA,resource_packageStaysResident read site,keeps packages in memory,static,tew_texture_import/docs/console_tools_check.md §2
+0x140D7CE8C,VA,fs_reportReads read site,"gates Read(%s,%i) prints",static,tew_texture_import/docs/console_tools_check.md §2
+0x140D53AA9..0x140D7D3EB,VA,fs_debug read sites (11),filesystem debug prints,static,tew_texture_import/docs/console_tools_check.md §2
+"0x140087404, 0x1401CF94F, 0x1402D57C2",VA,vt_loadDevlopmentVMTRPages read sites,vmtr/page table parse and development pages,static,tew_texture_import/docs/console_tools_check.md §2
+"0x1401CF949, 0x1402D5598, 0x1402D57B9",VA,vt_allowDevelopmentPages read sites,production: forces vt_packPageFiles=1 when 0,static,tew_texture_import/docs/console_tools_check.md §2
+0x1402CE120,VA,FUN_1402CE120 page-file writer,used by vt_genMissingPages; magic 0x77339904,static,tew_texture_import/docs/console_tools_check.md §2
+0x14007E106..0x14085B3DA,VA,vt_genMissingPages read sites (7),writes missing pages,static,tew_texture_import/docs/console_tools_check.md §2

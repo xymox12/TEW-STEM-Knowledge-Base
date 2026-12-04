@@ -1,0 +1,495 @@
+name,handler_addr,status,gated,tested_in_game,result,source
+aasLoad,0x1408CD690,works,no,no,static only: real handler registered; not run in game | desc: load a particular AAS,console_cmds.md §Functional
+aasStats,0x1408CD700,works,no,no,static only: real handler registered; not run in game | desc: shows AAS stats,console_cmds.md §Functional
+addarrow,0x1408CD790,works,no,no,static only: real handler registered; not run in game | syntax: addline <x y z> <x y z> <color> | desc: adds a debug arrow,console_cmds.md §Functional
+addClamp,0x140D4CD80,works,no,no,static only: real handler registered; not run in game | syntax: addClamp [variablename] [add] [min] [max],console_cmds.md §Functional
+addline,0x1408CD790,works,no,no,static only: real handler registered; not run in game | syntax: addline <x y z> <x y z> <color> | desc: adds a debug line,console_cmds.md §Functional
+addPlayerViewPrefForPreview,0x1408CD9D0,works,no,no,static only: real handler registered; not run in game | desc: adds a preference of player's view for plreview,console_cmds.md §Functional
+addWrap,0x140D4CEA0,works,no,no,static only: real handler registered; not run in game | syntax: addWrap [variablename] [add] [min] [max],console_cmds.md §Functional
+backToMainMenu,0x14004FF60,works,no,no,static only: real handler registered; not run in game | desc: back to main menu,console_cmds.md §Functional
+bind,0x14007D2F0,works,no,no,static only: real handler registered; not run in game | syntax: bind <key> [command] : attach a command to a key,console_cmds.md §Functional
+bink,0x14026C500,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+bink_pause,0x14026C830,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+bink_stop,0x14026C850,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+blinkline,0x1408CDD50,works,no,no,static only: real handler registered; not run in game | syntax: blinkline <num> | desc: blinks a debug line,console_cmds.md §Functional
+break,0x1400424E0,works,no,no,static only: real handler registered; not run in game | desc: causes a debug breakpoint,console_cmds.md §Functional
+buildRenderProg,0x1403A9760,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+buildRenderProgs,0x1403A9870,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+centerview,0x1408CDFB0,works,no,no,static only: real handler registered; not run in game | desc: centers the view (set pitch to 0),console_cmds.md §Functional
+changeWetness,0x140266E90,works,no,no,static only: real handler registered; not run in game | syntax: changeWetness target seconds,console_cmds.md §Functional
+clearDebugPoints,0x140820AB0,works,no,no,static only: real handler registered; not run in game | desc: empties the list of debug points,console_cmds.md §Functional
+clearHistory,0x140068E90,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+clearLights,0x1408CE130,works,no,no,static only: real handler registered; not run in game | desc: clears all lights,console_cmds.md §Functional
+clearPlayerViewPrefForPreview,0x1408CE2C0,works,no,no,static only: real handler registered; not run in game | desc: clears all player's preferences,console_cmds.md §Functional
+closeViewNotes,0x1408CE320,works,no,no,static only: real handler registered; not run in game | desc: close the view showing any notes for this map,console_cmds.md §Functional
+compressFile,0x140050240,works,no,no,static only: real handler registered; not run in game | desc: compresses a file,console_cmds.md §Functional
+con_unwatch,0x140069000,works,no,no,static only: real handler registered; not run in game | desc: removes the specified console watch. Specify 'all' to remove all watches.,console_cmds.md §Functional
+con_watch,0x140069140,works,no,no,static only: real handler registered; not run in game | desc: adds a new console watch - displays per frame results of console var/function printed output,console_cmds.md §Functional
+connect,0x1403584B0,works,no,no,static only: real handler registered; not run in game | desc: connect to the specified IP (only when net_usePlatformBackend 0),console_cmds.md §Functional
+copy,0x140D4F090,works,no,no,static only: real handler registered; not run in game | syntax: copy <src> <dst> (os paths) | desc: copy a file,console_cmds.md §Functional
+crash,0x140042500,works,no,no,static only: real handler registered; not run in game | desc: causes a crash,console_cmds.md §Functional
+cvar_restart,0x140D4D220,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+cvarAdd,0x140D4CFC0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+cvarMultiply,0x140D4D060,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+cvarRandom,0x140D4D120,works,no,no,static only: real handler registered; not run in game | syntax: cvarRandom <cvar> <from> <to>,console_cmds.md §Functional
+cvarsModified,0x140D4D290,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+damage,0x1408CE400,works,no,yes,"in-game 2026-11-22: works, `damage <player> damage/zwei/enemy/em1100_chainsaw/normal_cutter` hurts the player; lethal hit gives the cut-in-half death (TEX-T45); `God` blocks it | static only: real handler registered; not run in game | syntax: damage <name of entity to damage> <damageDecl> | desc: apply damage to an entity",console_cmds.md §Functional
+decompressFile,0x1400505B0,works,no,no,static only: real handler registered; not run in game | desc: decompresses a file,console_cmds.md §Functional
+deleteGenerated,0x1400509D0,works,no,no,static only: real handler registered; not run in game | desc: deletes the generated path,console_cmds.md §Functional
+deleteGeneratedModels,0x140050910,works,no,no,static only: real handler registered; not run in game | desc: deletes the generated models path,console_cmds.md §Functional
+dir,0x140D4F4C0,works,no,no,static only: real handler registered; not run in game | syntax: dir <directory> [extension] | desc: lists a folder,console_cmds.md §Functional
+dirtree,0x140D4F280,works,no,no,static only: real handler registered; not run in game | syntax: dirtree <directory> [extension] | desc: lists a folder with subfolders,console_cmds.md §Functional
+disconnect,0x140050C90,works,no,no,static only: real handler registered; not run in game | desc: disconnects from a game,console_cmds.md §Functional
+dumpWarnings,0x140044A10,works,no,no,static only: real handler registered; not run in game | syntax: com_dumpWarnings <file name> | desc: Dump all warnings to a text file.,console_cmds.md §Functional
+echo,0x140D5AA50,works,no,no,static only: real handler registered; not run in game | desc: prints text,console_cmds.md §Functional
+EntityInstanceNum,0x14097CD40,works,no,no,static only: real handler registered; not run in game | desc: print a count of entity instance,console_cmds.md §Functional
+envshot,0x140284A70,works,no,no,static only: real handler registered; not run in game | syntax: envshot <basename> [size] [blends] | desc: takes an environment shot,console_cmds.md §Functional
+envshot2,0x140284900,works,no,no,static only: real handler registered; not run in game | syntax: envshot2 <basename> [size] [blends] | desc: takes an environment shot,console_cmds.md §Functional
+error,0x1400425D0,works,no,no,static only: real handler registered; not run in game | desc: causes an error,console_cmds.md §Functional
+exec,0x140D5AAE0,works,no,no,static only: real handler registered; not run in game | syntax: exec <filename> : execute a script file | desc: executes a config file,console_cmds.md §Functional
+exit,0x140043710,works,no,no,static only: real handler registered; not run in game | desc: exits the game,console_cmds.md §Functional
+find,0x140042600,works,no,no,static only: real handler registered; not run in game | syntax: find <search string> | desc: finds all system elements containing the given search string | C0 cross-check: handler 0x140042600 agrees,console_cmds.md §Functional
+findImageInMaterial,0x1402373B0,works,no,no,static only: real handler registered; not run in game | syntax: FindImageInMaterial <imageName> | desc: Scans parsed materials for an image | C0 handler verified in FUN_1402377C0 registration; dispatch ungated (C0 §1c),"tew_texture_import/docs/console_tools_check.md (C0, 2026-11-17)"
+freeze,0x140043640,works,no,yes,in-game 2026-11-22: freezes everything including the console; does not stop the death reload | static only: real handler registered; not run in game | syntax: freeze <seconds> | desc: freezes the game for a number of seconds,console_cmds.md §Functional
+gameError,0x1408CE6C0,works,no,no,static only: real handler registered; not run in game | desc: causes a game error,console_cmds.md §Functional
+getviewpos,0x1408CE6F0,works,no,no,static only: real handler registered; not run in game | desc: prints the current view position,console_cmds.md §Functional
+God,0x140BEF360,works,no,yes,"in-game 2026-11-22: blocks chainsaw damage (no death, no bodydamage kit); static 0x14086c6a1 zeroes damage | static only: real handler registered; not run in game",console_cmds.md §Functional
+history,0x140068EA0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+hitch,0x140051E50,works,no,no,static only: real handler registered; not run in game | desc: hitches the game,console_cmds.md §Functional
+kill,0x1408CEE70,works,no,no,static only: real handler registered; not run in game | desc: kills the player,console_cmds.md §Functional
+killEnemies,0x1408CE8E0,works,no,no,static only: real handler registered; not run in game | desc: removes all enemies,console_cmds.md §Functional
+killEntity,0x1408CE8F0,works,no,no,"static only: real handler registered; not run in game | desc: removes the entity with the given name, 'kill entityname' will remove that single entity, 'kill all entityname' removes all entities matching the class of the given name",console_cmds.md §Functional
+killItems,0x1408CEAA0,works,no,no,static only: real handler registered; not run in game | desc: removes all Items,console_cmds.md §Functional
+killMoveables,0x1408CEAE0,works,no,no,static only: real handler registered; not run in game | desc: removes all moveables,console_cmds.md §Functional
+killNpcies,0x1408CEB20,works,no,no,static only: real handler registered; not run in game | desc: removes all Npcies,console_cmds.md §Functional
+killPartners,0x1408CEB60,works,no,no,static only: real handler registered; not run in game | desc: removes all Partners,console_cmds.md §Functional
+killshot,0x1408CEB90,works,no,no,static only: real handler registered; not run in game | syntax: killshot <projectile decl> | desc: fire a shot guaranteed to kill any actor in the player's focus,console_cmds.md §Functional
+leaveGame,0x140052580,works,no,no,static only: real handler registered; not run in game | desc: disconnects from a game,console_cmds.md §Functional
+listBinds,0x14007D500,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+listCmds,0x140D5B930,works,no,no,static only: real handler registered; not run in game | desc: lists commands,console_cmds.md §Functional
+listCvars,0x140D4D2B0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+listDecls,0x1403AB6D0,works,no,no,static only: real handler registered; not run in game | desc: lists all decls,console_cmds.md §Functional
+listImages,0x140237890,works,no,no,static only: real handler registered; not run in game | syntax: listImages [unloaded] [scratch] [files] [cubes] [covers] [isolated] [block] [ active \ | desc: lists images | C0 handler verified in FUN_1402377C0 registration; dispatch ungated (C0 §1c),"tew_texture_import/docs/console_tools_check.md (C0, 2026-11-17)"
+listInventory,0x1408CEFA0,works,no,no,static only: real handler registered; not run in game | desc: lists players inventory or inventory of actor player is targeting with cursor,console_cmds.md §Functional
+listLines,0x1408CEEC0,works,no,no,static only: real handler registered; not run in game | desc: lists all debug lines,console_cmds.md §Functional
+listMegaLayers,0x1402716A0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+listModels,0x1401B97C0,works,no,no,static only: real handler registered; not run in game | desc: lists all models,console_cmds.md §Functional
+listRenderLights,0x140298730,works,no,no,static only: real handler registered; not run in game | desc: lists the renderLights,console_cmds.md §Functional
+listRenderModels,0x140298830,works,no,no,static only: real handler registered; not run in game | desc: lists the renderModels,console_cmds.md §Functional
+listVirtualTextures,0x1402D5BB0,works,no,no,static only: real handler registered; not run in game | desc: lists all the referenced virtual texture pagefile pathnames,console_cmds.md §Functional
+loadGameSteam,0x1400525F0,works,no,no,static only: real handler registered; not run in game | desc: loads a game from the steam cloud,console_cmds.md §Functional
+localizeRebind,0x14007D5A0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+LP_AreaFileInfo,0x140222210,works,no,no,static only: real handler registered; not run in game | syntax: LP_AreaFileInfo <filename>,console_cmds.md §Functional
+LP_BakeAll,0x1402223E0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+LP_BakeHere,0x1402223E0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+LP_Clear,0x140222410,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+LP_DebugRenderMode,0x140222430,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+LP_ForceColor,0x140222510,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+LP_Info,0x140222860,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+LP_Merge,0x140223810,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+LP_PickHere,0x140223DB0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+LP_Reload,0x140223EB0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+LP_UpdatePK5,0x140223ED0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+menumap,0x140053CB0,works,no,no,static only: real handler registered; not run in game | syntax: syntax: menumap <mapnameTarget> | desc: goto menu map,console_cmds.md §Functional
+morphemeTester_ChangeState,0x1408CE060,works,no,no,static only: real handler registered; not run in game | desc: changes state of the specified MorphemeTester,console_cmds.md §Functional
+morphemeTester_SendRequest,0x1408CFC10,works,no,no,static only: real handler registered; not run in game | desc: sends a request to the specified MorphemeTester,console_cmds.md §Functional
+morphemeTester_SetModel,0x1408CFCE0,works,no,no,static only: real handler registered; not run in game | desc: sets model of MorphemeTester,console_cmds.md §Functional
+morphemeTester_SetParameter,0x1408CFEC0,works,no,no,static only: real handler registered; not run in game | desc: sets a parameter of the specified MorphemeTester,console_cmds.md §Functional
+net_debugOutputSignedInUsers,0x140343280,works,no,no,static only: real handler registered; not run in game | desc: Outputs all the local users and other debugging information from the sign in manager,console_cmds.md §Functional
+net_removeUserFromLobby,0x1403432D0,works,no,no,static only: real handler registered; not run in game | desc: Removes the given user from the lobby,console_cmds.md §Functional
+nextmap,0x140053F40,works,no,no,"static only: real handler registered; not run in game | syntax: syntax: nextMap <mapname> <checkpointname> <addWorldSpawnLayersFromNextMapIfFirstTime> <worldIndex> | desc: transitions to the next map, maintaining inventory",console_cmds.md §Functional
+Noclip,0x140BEF4D0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+omap,0x140050C10,works,no,no,static only: real handler registered; not run in game | desc: loads a map using DevMap_f,console_cmds.md §Functional
+ParallelJobStats,0x140D70990,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+parse,0x140D5BC80,works,no,no,static only: real handler registered; not run in game | desc: prints tokenized string,console_cmds.md §Functional
+path,0x140D55560,works,no,no,static only: real handler registered; not run in game | desc: lists search paths,console_cmds.md §Functional
+playCutscene,0x1408CF0D0,works,no,no,static only: real handler registered; not run in game | syntax: PlayCutscene <CutsceneID> [ <startFrame> <endFrame> ] | desc: Play Cutscene,console_cmds.md §Functional
+playEvents,0x1400436C0,works,no,no,static only: real handler registered; not run in game | desc: playEvents <name> playback sys events F12 will stop playback,console_cmds.md §Functional
+plog_disable,0x140D99560,works,no,no,static only: real handler registered; not run in game | syntax: plog_disable <group1> [group2] [...],console_cmds.md §Functional
+plog_enable,0x140D99610,works,no,no,static only: real handler registered; not run in game | syntax: plog_enable <group1> [group2] [...],console_cmds.md §Functional
+plog_toggle,0x140D996D0,works,no,no,static only: real handler registered; not run in game | syntax: plog_toggle <group1> [group2] [...],console_cmds.md §Functional
+popDebugPoint,0x140827D40,works,no,no,static only: real handler registered; not run in game | desc: removes a debug point from the list of debug points,console_cmds.md §Functional
+popLight,0x1408CF1C0,works,no,no,static only: real handler registered; not run in game | desc: removes the last created light,console_cmds.md §Functional
+pushDebugPoint,0x140827D70,works,no,no,"static only: real handler registered; not run in game | syntax: debugPoint x y z debugPoint ( x y z ) debugPoint ( x, y, z ) debugPoint { x=0, y=0, z=0 ) | desc: adds a debug point to the list of debug points",console_cmds.md §Functional
+quit,0x140043710,works,no,no,static only: real handler registered; not run in game | desc: quits the game,console_cmds.md §Functional
+randomTest,0x1408D28E0,works,no,no,static only: real handler registered; not run in game | desc: superficial test of random number generators,console_cmds.md §Functional
+recordCutscene,0x1408CF3A0,works,no,no,static only: real handler registered; not run in game | syntax: RecordCutscene <CutsceneID> [ <startFrame> <endFrame> ] | desc: Record Cutscene,console_cmds.md §Functional
+recordEvents,0x1400438D0,works,no,no,static only: real handler registered; not run in game | desc: recordEvents <name> start recording sys events,console_cmds.md §Functional
+recordEventsBase,0x140043740,works,no,no,static only: real handler registered; not run in game | desc: recordEvents <name> start recording sys events save to base path,console_cmds.md §Functional
+recordViewNotes,0x1408CF490,works,no,no,static only: real handler registered; not run in game | desc: system record the current view position with notes,console_cmds.md §Functional
+reexportDecls,0x1403ACD30,works,no,no,static only: real handler registered; not run in game | syntax: reexportDecls type <name> | desc: reparses and saves decls of a specific type,console_cmds.md §Functional
+reloadDecls,0x1403ADC70,works,no,no,static only: real handler registered; not run in game | desc: reloads decl files that have changed,console_cmds.md §Functional
+reloadEntity,0x1408CF790,works,no,no,static only: real handler registered; not run in game | desc: reloads the specified entity,console_cmds.md §Functional
+reloadLanguage,0x140043920,works,no,no,static only: real handler registered; not run in game | desc: reload language dict,console_cmds.md §Functional
+reloadModels,0x1401B9C00,works,no,no,static only: real handler registered; not run in game | desc: reloads models,console_cmds.md §Functional
+reloadNonVirtualMaterials,0x140238700,works,no,no,static only: real handler registered; not run in game | desc: reloads image files that have changed | C0 handler verified in FUN_1402377C0 registration; dispatch ungated (C0 §1c),"tew_texture_import/docs/console_tools_check.md (C0, 2026-11-17)"
+remoteDepotStatus,0x140D74C40,works,no,no,static only: real handler registered; not run in game | desc: prints the on/off status of the remote depot system.,console_cmds.md §Functional
+removeline,0x1408CF900,works,no,no,static only: real handler registered; not run in game | syntax: removeline <num> | desc: removes a debug line,console_cmds.md §Functional
+removePlayerLight,0x1408CF9D0,works,no,no,static only: real handler registered; not run in game | desc: remove a light(binded player),console_cmds.md §Functional
+renameRenderProg,0x140285270,works,no,no,static only: real handler registered; not run in game | syntax: renameRenderProg <renderProg> [newProg] | desc: temporarily replace a renderProg with a different one,console_cmds.md §Functional
+reset,0x140D4D2C0,works,no,no,static only: real handler registered; not run in game | syntax: reset <variable>,console_cmds.md §Functional
+resetBreakables,0x1408CFB00,works,no,no,static only: real handler registered; not run in game | desc: reset breakables,console_cmds.md §Functional
+resetViewParms,0x1408CFB80,works,no,no,static only: real handler registered; not run in game | desc: Resets the current view renderParms,console_cmds.md §Functional
+restartmap,0x1400547C0,works,no,no,static only: real handler registered; not run in game | desc: restarts the current map,console_cmds.md §Functional
+rp,0x140284FB0,works,no,no,static only: real handler registered; not run in game | syntax: rp <renderParmName> [value] | desc: Displays or modifies a renderparm,console_cmds.md §Functional
+s_restart,0x140315DE0,works,no,no,static only: real handler registered; not run in game | desc: restart sound system,console_cmds.md §Functional
+saveGameSteam,0x140054980,works,no,no,static only: real handler registered; not run in game | desc: saves a game to the steam cloud,console_cmds.md §Functional
+set,0x140D4D320,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+seta,0x140D4D320,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+setPlayerViewParamForPreview,0x1408CFFD0,works,no,no,static only: real handler registered; not run in game | desc: changes a preference parameter of player's view for plreview,console_cmds.md §Functional
+setviewpos,0x1408D0720,works,no,no,static only: real handler registered; not run in game | desc: sets the current view position,console_cmds.md §Functional
+showInstallStatus,0x140054B20,works,no,no,static only: real handler registered; not run in game | desc: Print Installation Status,console_cmds.md §Functional
+showViewNotes,0x1408D0A40,works,no,no,"static only: real handler registered; not run in game | desc: show any view notes for the current map, successive calls will cycle to the next note",console_cmds.md §Functional
+slowmap,0x140050C10,works,no,no,static only: real handler registered; not run in game | desc: loads a map using slow non shipping render path in developer mode,console_cmds.md §Functional
+startServer,0x140359490,works,no,no,static only: real handler registered; not run in game | desc: start a multiplayer game lobby,console_cmds.md §Functional
+StartSlowMotion2,0x140045A20,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+StopSlowMotion,0x140045B30,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+stripStrings,0x140043950,works,no,no,static only: real handler registered; not run in game | syntax: stripStrings <match string> | desc: strip strings containing the specified substring or prefix,console_cmds.md §Functional
+teleport,0x1408D1130,works,no,no,static only: real handler registered; not run in game | syntax: teleport <name of entity to teleport to> | desc: teleports the player to an entity location,console_cmds.md §Functional
+teleportCam,0x1408CDE30,works,no,no,"static only: real handler registered; not run in game | desc: teleports the player to x,y,z, facing yaw pitch",console_cmds.md §Functional
+testDeath,0x1408D1240,works,no,no,static only: real handler registered; not run in game | desc: tests death,console_cmds.md §Functional
+testImage,0x140285440,works,no,no,static only: real handler registered; not run in game | syntax: testImage [-depth] [-flipX] [-flipY] [-lod val] [-channel val] [-YCoCg] [-range minVal maxVal scaleVal] [-scale val] [-offset xVal yVal] image | desc: displays the given image centered on screen | C0 handler verified in FUN_1402377C0 registration; dispatch ungated (C0 §1c),"tew_texture_import/docs/console_tools_check.md (C0, 2026-11-17)"
+testLight,0x1408D1390,works,no,no,static only: real handler registered; not run in game | desc: tests a light,console_cmds.md §Functional
+testParallelLight,0x1408D18F0,works,no,no,static only: real handler registered; not run in game | desc: tests a point light,console_cmds.md §Functional
+testPlayerLight,0x1408D1F20,works,no,no,"static only: real handler registered; not run in game | desc: tests a point light (bind player)  ( size , intensity, material )",console_cmds.md §Functional
+testPlayerLight2,0x1408D1B80,works,no,no,"static only: real handler registered; not run in game | desc: tests a point light (bind player)  ( size , intensity, material )",console_cmds.md §Functional
+testPlayerSpotLight,0x1408D2210,works,no,no,"static only: real handler registered; not run in game | desc: tests a point light (bind player)  ( size , intensity, material )",console_cmds.md §Functional
+testPointLight,0x1408D25B0,works,no,no,static only: real handler registered; not run in game | desc: tests a point light,console_cmds.md §Functional
+TestPostEffect,0x140A3F4B0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+testRenderTarget,0x140285EB0,works,no,no,static only: real handler registered; not run in game | desc: displays the images for a given render target,console_cmds.md §Functional
+testSound,0x1403163B0,works,no,no,static only: real handler registered; not run in game | syntax: testSound <file> | desc: tests a sound,console_cmds.md §Functional
+testStatsBegin,0x140043D20,works,no,no,static only: real handler registered; not run in game | desc: starts a test session for recording stats,console_cmds.md §Functional
+testStatsEnd,0x140043D60,works,no,no,static only: real handler registered; not run in game | desc: ends a test session for recording stats and exits the game,console_cmds.md §Functional
+testWorld,0x140286720,works,no,no,static only: real handler registered; not run in game | desc: copies current world to the testWorld,console_cmds.md §Functional
+toggle,0x140D4D4A0,works,no,no,static only: real handler registered; not run in game | syntax: toggle <variable> - toggles between 0 and 1 toggle <variable> <value> - toggles between 0 and <value> toggle <variable> [string 1] [string 2]...[string n] - cycles through all strings,console_cmds.md §Functional
+toggleAllMegaLayers,0x140271720,works,no,no,static only: real handler registered; not run in game | syntax: toggleAllMegaLayers <0/1>,console_cmds.md §Functional
+ToggleDebugCamera,0x1409B8D10,works,no,yes,in-game 2026-11-22: works | static only: real handler registered; not run in game,console_cmds.md §Functional
+ToggleMainMenu,0x14085E6C0,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+toggleMegaLayers,0x1402717D0,works,no,no,static only: real handler registered; not run in game | syntax: toggleMegaLayers <layerId> <0/1>,console_cmds.md §Functional
+touchDecl,0x1403AE030,works,no,no,static only: real handler registered; not run in game | syntax: touchDecl <type> [name] | desc: reparses a decl,console_cmds.md §Functional
+trace,0x1400448B0,works,no,no,static only: real handler registered; not run in game | desc: forces a trace,console_cmds.md §Functional
+trigger,0x1408D2840,works,no,no,static only: real handler registered; not run in game | syntax: trigger <name of entity to trigger> | desc: triggers an entity,console_cmds.md §Functional
+unbind,0x14007D830,works,no,no,static only: real handler registered; not run in game | syntax: unbind <key> : remove commands from a key,console_cmds.md §Functional
+unbindAll,0x14007D700,works,no,no,static only: real handler registered; not run in game,console_cmds.md §Functional
+vid_restart,0x140045310,works,no,no,static only: real handler registered; not run in game | desc: resizes/fullscreens the game window,console_cmds.md §Functional
+vstr,0x140D5C080,works,no,no,static only: real handler registered; not run in game | syntax: vstr <variablename> : execute a variable command | desc: inserts the current value of a cvar as command text,console_cmds.md §Functional
+vt_benchmark,0x1402D2330,works,no,no,static only: real handler registered; not run in game | desc: Benchmark the virtual texture transcoding,console_cmds.md §Functional
+vt_emptyCache,0x1402D3890,works,no,no,static only: real handler registered; not run in game | desc: empties and zeros the physical images,console_cmds.md §Functional
+vt_info,0x1402DBA30,works,no,no,static only: real handler registered; not run in game | desc: Reports information on the current virtual texture system,console_cmds.md §Functional
+vt_lockPages,0x1402D6710,works,no,no,static only: real handler registered; not run in game | desc: locks physical pages,console_cmds.md §Functional
+vt_reload,0x1402D6FA0,works,no,no,static only: real handler registered; not run in game | desc: reload all the currently loaded virtual textures,console_cmds.md §Functional
+vt_restart,0x1402D7610,works,no,no,static only: real handler registered; not run in game | desc: reallocates the physical images for changes in size or compression,console_cmds.md §Functional
+vt_transcodeBenchmark,0x1402D9210,works,no,no,static only: real handler registered; not run in game | desc: Benchmark the virtual texture transcoding,console_cmds.md §Functional
+vt_validateCache,0x1402DB2E0,works,no,no,static only: real handler registered; not run in game | desc: consistency checks the page buffers,console_cmds.md §Functional
+vt_visualBenchmark,0x1402DBEF0,works,no,no,static only: real handler registered; not run in game | desc: Benchmark the virtual texture transcoding,console_cmds.md §Functional
+wait,0x140D5C0F0,works,no,no,static only: real handler registered; not run in game | desc: delays remaining buffered commands one or more frames,console_cmds.md §Functional
+where,0x1408CE6F0,works,no,no,static only: real handler registered; not run in game | desc: prints the current view position,console_cmds.md §Functional
+writeConfig,0x1400448F0,works,no,no,static only: real handler registered; not run in game | syntax: writeconfig <filename> | desc: writes a config file,console_cmds.md §Functional
+writeEntitiesFile,0x140045ED0,works,no,no,static only: real handler registered; not run in game | syntax: writeEntitiesFile <mapname>,console_cmds.md §Functional
+writeImage,0x140238CD0,works,no,no,static only: real handler registered; not run in game | syntax: writeImage <destFile> <imageProgram> | desc: Writes a tga for a given image | C0 handler verified in FUN_1402377C0 registration; dispatch ungated (C0 §1c),"tew_texture_import/docs/console_tools_check.md (C0, 2026-11-17)"
+activateConsole,0x140A2B800,stub,no,no,"static: handler is an empty return (prints nothing); accepted, no action",console_cmds.md §no-op stubs
+changeBoogeymanGpuParticleParameter,0x140A2B800,stub,no,no,"static: handler is an empty return (prints nothing); accepted, no action | desc: change GPU particle parameter",console_cmds.md §no-op stubs
+clear,0x140A2B800,stub,no,no,"static: handler is an empty return (prints nothing); accepted, no action",console_cmds.md §no-op stubs
+disasmScript,0x140A2B800,stub,no,no,"static: handler is an empty return (prints nothing); accepted, no action | desc: disassembles script",console_cmds.md §no-op stubs
+idStudio,0x140A2B800,stub,no,no,"static: handler is an empty return (prints nothing); accepted, no action",console_cmds.md §no-op stubs
+listTangoRenderModelParticles,0x140A2B800,stub,no,no,"static: handler is an empty return (prints nothing); accepted, no action | desc: lists the renderModels",console_cmds.md §no-op stubs
+restartmaphere,0x140A2B800,stub,no,no,"static: handler is an empty return (prints nothing); accepted, no action | desc: restarts the current map and teleports the player back to the current position",console_cmds.md §no-op stubs
+script,0x140A2B800,stub,no,no,"static: handler is an empty return (prints nothing); accepted, no action | desc: executes a line of script",console_cmds.md §no-op stubs
+swapThirdPerson,0x140A2B800,stub,no,no,"static: handler is an empty return (prints nothing); accepted, no action | desc: swap thirdperson  mode",console_cmds.md §no-op stubs
+vt_setSource,0x1402D4C00,works,no,no,"static (C0, 2026-11-17): live command, handler FUN_1402D4C00 builds ../virtualtextures/<name>_vmtr.pages and calls idVirtualTexture::SetSource; fatal if missing. ~~stub at 0x140A2B800 (console_cmds.md, 2026-11-06)~~ -> live (2026-11-17). Open item CON-05","tew_texture_import/docs/console_tools_check.md (C0, 2026-11-17); console_cmds.md §no-op stubs"
+achievementsClear,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: clears state of an achievement,console_cmds.md §Removed
+achievementsClearAll,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: clears state of all online achievements,console_cmds.md §Removed
+achievementsList,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Lists all the online achievements,console_cmds.md §Removed
+achievementsProgress,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: shows the progress of all the achievements for the user,console_cmds.md §Removed
+achievementsTest,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: This tests all the achievements online to make sure the decls match,console_cmds.md §Removed
+actionButtonShow,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Shows/hides the Tango HUD ActionButton,console_cmds.md §Removed
+addGameFlag,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: add a game flag to the game flag db,console_cmds.md §Removed
+anim_checkCompressionError,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: checks the compression error setting for animations in the specified folder,console_cmds.md §Removed
+benchmarkGameData,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test seek and read of the gameresources file,console_cmds.md §Removed
+bgl_Report,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c),console_cmds.md §Removed
+bitmapConsole,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: tests bitmap console,console_cmds.md §Removed
+BoogeymanEffectTest,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test BoogeymanEffect,console_cmds.md §Removed
+Build1dTexureAtlasMainGameDLC1Test,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Build1dTexureAtlasMainGameDLC1Test,console_cmds.md §Removed
+BuildInfo,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Display relevant build information.,console_cmds.md §Removed
+BuildInfoToClipBoard,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Copy build information to windows clipboard.,console_cmds.md §Removed
+CaptureCutscene,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: write out screenshot after time passed in,console_cmds.md §Removed
+CaptureCutsceneSub,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: write out screenshot after time passed in,console_cmds.md §Removed
+chapterClearShow,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Show ChapterClear Menu,console_cmds.md §Removed
+CheckGpuParticleAutoDiv,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: CheckGpuParticleAutoDiv,console_cmds.md §Removed
+CheckLoadedMaterialSurfTypes,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: CheckLoadedMaterialSurfTypes,console_cmds.md §Removed
+CheckPrt1dTexture,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: CheckPrt1dTexture,console_cmds.md §Removed
+checkSWF,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Loads and unloads a swf to report memory usage and check for leaks,console_cmds.md §Removed
+cleanMapFolders,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Cleans out old map files (.bcm, .bmodel and .proc) from map folders)",console_cmds.md §Removed
+CleanupCasDirectory,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Deletes all but the latest version of each content addressable file,console_cmds.md §Removed
+ClearDebugDrawing,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Clears all the debug lines,console_cmds.md §Removed
+clearWarnings,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: clears the warnings list (only show),console_cmds.md §Removed
+clearWarnings2,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: clears the warnings list,console_cmds.md §Removed
+CmdMacroPlay,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: <optional filename> <optional loop count>. Plays CmdMacro,console_cmds.md §Removed
+CmdMacroRecord,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Records a cmd macro. Optionally specify filename,console_cmds.md §Removed
+CmdMacroStop,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Stops recording and playback of cmd macro,console_cmds.md §Removed
+conDump,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: dumps the console text to a file,console_cmds.md §Removed
+ConvertIsUsedFlag,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: ConvertIsUsedFlag,console_cmds.md §Removed
+ConvertPoiPlayerColor,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Converts the color for player POI from hex to int and sets the poi_PlayerColor cvar,console_cmds.md §Removed
+convertToSuperScript,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: converts a .script file to a .ss file,console_cmds.md §Removed
+countModelsPerNode,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c),console_cmds.md §Removed
+createResourceIDs,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Create resource IDs without conflicts.,console_cmds.md §Removed
+CreateTestCube,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Writes a single pixel sized cube map with different colors on the sides for radiosity validation,console_cmds.md §Removed
+credits,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Shows the Zwei credits,console_cmds.md §Removed
+debugMegaShadows,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: (workshop)prints debug info about the megashadows,console_cmds.md §Removed
+DelayedScreenshot,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: write out screenshot after time passed in,console_cmds.md §Removed
+Delete,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: delete one or more items,console_cmds.md §Removed
+DeleteSelected,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: deletes selected entity from the game world, but does not remove it from the map file.",console_cmds.md §Removed
+devMapStart,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: map Start from declMapStart,console_cmds.md §Removed
+dialogClear,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: clears all dialogs that may be hung,console_cmds.md §Removed
+dialogShow,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: show a dialog  arg0:DialogType,console_cmds.md §Removed
+DisableDebugCamera,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Disable the debug camera,console_cmds.md §Removed
+discSwapper_getDiscNumber,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Returns which disc is in use,console_cmds.md §Removed
+discSwapper_testTokenization,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests how the string is going to be broken up,console_cmds.md §Removed
+dlcBoxShop,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Opens the Boxman DLC Shop Menu,console_cmds.md §Removed
+DrawCollision,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Visualize the collision model for the world,console_cmds.md §Removed
+DumpDeclCutsceneEv,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Dump DeclCutsceneEv,console_cmds.md §Removed
+dumpHeapEntries,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Walks the heap in debug builds,console_cmds.md §Removed
+dumpRenderObjectsMaxNum,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: dumpRenderObjectsMaxNum,console_cmds.md §Removed
+EnableDebugCamera,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Enable the debug camera,console_cmds.md §Removed
+EnableStreamFileLog,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Allocate memory for the stream file log,console_cmds.md §Removed
+ExportDamageParts,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Export Damage Parts Entity -> idDeclDamageParts,console_cmds.md §Removed
+ExportPlayerAmmo,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: exports all the ammo types the player can have,console_cmds.md §Removed
+ExportPlayerInventoryCosts,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: exports costs to a csv from the appropriate decls,console_cmds.md §Removed
+ExportPlayerWeaponStats,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: exports weapon stats to a csv from the appropriate decls,console_cmds.md §Removed
+exportTriggers,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: export all trigger information to file triggers.txt,console_cmds.md §Removed
+fc_clearHDC,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Clear both the memory cache and hard drive backing cache.,console_cmds.md §Removed
+fc_clearMem,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Clear the memory cache but leave the hard disk backing cache.,console_cmds.md §Removed
+fc_stats,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Reports file cache statistics.,console_cmds.md §Removed
+fc_testCacheDrive,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c),console_cmds.md §Removed
+filmStripper,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: generate a texture film strip from all the textures in a specified directory,console_cmds.md §Removed
+findMemoryLeakClass,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: check a class allocation and free,console_cmds.md §Removed
+FindTriangleData,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Scans for models that still hold CPU side data,console_cmds.md §Removed
+FindUnlocalizedStrings,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Goes through the decls and writes out a file of some of the unlocalized strings, if given a parameter that'll be the file it writes to.",console_cmds.md §Removed
+FindUnreferencedStrings,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Goes through the lang file and finds ones that aren't in decls. (doesn't mean it's not in a map though),console_cmds.md §Removed
+force_disconnect_all,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: force disconnect on all users,console_cmds.md §Removed
+ForceIdListsToReallocateEveryAppend,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Enable idList debugging tool,console_cmds.md §Removed
+ForgeStartAnalysis,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: start recording analysis reports,console_cmds.md §Removed
+ForgeStartRecordingMetrics,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: record performance metrics,console_cmds.md §Removed
+ForgeStopAnalysis,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: stop recording analysis reports,console_cmds.md §Removed
+ForgeStopRecordingMetrics,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: stop performance metrics recording,console_cmds.md §Removed
+fullUpgrade,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Upgrade All Skills,console_cmds.md §Removed
+GenDamageSkin,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Generates Damage Skins,console_cmds.md §Removed
+GenerateEnvMaps,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Generate environment cube maps from the center of all environment areas,console_cmds.md §Removed
+GenerateOrthoMap,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: creates high-res map images of the current map,console_cmds.md §Removed
+getAllColectItem,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: get All ColectionItems,console_cmds.md §Removed
+GetTestParticleImpactPosTNG,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Get test particle impact position,console_cmds.md §Removed
+GfxInfo,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: show graphics info,console_cmds.md §Removed
+Give,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: gives one or more items,console_cmds.md §Removed
+GiveDialogTest,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: gives one or more items with a dialog test,console_cmds.md §Removed
+guardPages,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Covers all allocated memory with guard pages,console_cmds.md §Removed
+GuardResources,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Sets a guard page on all idResources, use reportGuardedResources to see which have not been touched",console_cmds.md §Removed
+HideGamePlayer,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: hide player model,console_cmds.md §Removed
+ImportPlayerAmmo,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: imports ammo from a csv and writes to appropriate decls,console_cmds.md §Removed
+ImportPlayerInventoryCosts,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: imports costs from a csv and writes to appropriate decls,console_cmds.md §Removed
+ImportPlayerWeaponStats,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: imports weapon stats from a csv and writes to appropriate decls,console_cmds.md §Removed
+in_restart,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Restart the input sysem,console_cmds.md §Removed
+ItemsInMap,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: get the stats from all items in the level,console_cmds.md §Removed
+KillPlayer,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Kill player,console_cmds.md §Removed
+KillTestParticlesTNG,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Kill test particles,console_cmds.md §Removed
+List,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Lists all resources of a given type,console_cmds.md §Removed
+listDevices,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Lists the connected sound devices,console_cmds.md §Removed
+listHudVisible,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: print idPlayerHud_Render visible list,console_cmds.md §Removed
+listLoadAnim,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: list up Active Tango Loading Animations,console_cmds.md §Removed
+listMemTags,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: lists the TAG_* names for each numeric value,console_cmds.md §Removed
+ListParticleMemoryInfoTNG,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: List particle static buffer memory usage information,console_cmds.md §Removed
+ListRenderModelsGrouped,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: lists the renderModels grouped by Model name and sorted by total number,console_cmds.md §Removed
+listSpawnCheckFlag,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: list spawnCheckFlag,console_cmds.md §Removed
+listSWF,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Lists all current idSWF objects,console_cmds.md §Removed
+ListTangoDeclParticleTextureMemory,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Lists tango decl particle texture memory.,console_cmds.md §Removed
+ListVfxAtlas1dImages,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Lists the images registered in the _vfxatlas1d,console_cmds.md §Removed
+Load,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Loads a resource type / name,console_cmds.md §Removed
+LoadAllDeclParticle,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: LoadAllDeclParticle,console_cmds.md §Removed
+loadoutsClearAll,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: clears all stored loadouts for the master user and returns to the defaults,console_cmds.md §Removed
+MakeAmbientMap,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: makes an ambient map,console_cmds.md §Removed
+makeConsoleFont,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: writes consoleFont.cpp,console_cmds.md §Removed
+MakeTest,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: makeTest <mapName> [##] Starts recording a regression test using layer ##,console_cmds.md §Removed
+MakeTestLoadGame,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: makeTestLoadGame <mapName> <layer #> Starts recording a regression test for loading a savegame,console_cmds.md §Removed
+mapCollectComplete,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Map pecies collect complete,console_cmds.md §Removed
+mapFileInfo_LoadTest,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c),console_cmds.md §Removed
+mapFileInfo_SaveTest,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c),console_cmds.md §Removed
+mapFileInfo_ShowLayerInfo,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c),console_cmds.md §Removed
+MegaScreenShot,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: take a mega-screenshot,console_cmds.md §Removed
+MQTestBitBuffer,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests AMQP Frame bit buffer writing and reading,console_cmds.md §Removed
+MQTestForgeRPCBridge,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test RPC between idTech and Forge,console_cmds.md §Removed
+MQTestPresenceBuffer,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests AMQP Frame property presence buffer writing and reading,console_cmds.md §Removed
+MQTestRPCAsyncLoop,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test MQ RPC Async Loop,console_cmds.md §Removed
+MQTestRPCAsyncTimeout,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test MQ RPC Async Timeouts,console_cmds.md §Removed
+MQTestRPCParams,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests AMQP Protobuf RPC parameter functionality,console_cmds.md §Removed
+MQTestRRCall,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test MQ RPC client functionality.,console_cmds.md §Removed
+Net_BandwidthChallenge,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test network bandwidth,console_cmds.md §Removed
+Net_DropClient,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Drop a client,console_cmds.md §Removed
+net_snapshot_metrics_clear,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Clear named watch/ignore,console_cmds.md §Removed
+net_snapshot_metrics_ignore,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Ignore snapshot metrics containing this name,console_cmds.md §Removed
+net_snapshot_metrics_print,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Prints next snapshot report to console log,console_cmds.md §Removed
+net_snapshot_metrics_watch,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Only show snapshot metrics containg this,console_cmds.md §Removed
+Net_ThrottlePeer,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test network bandwidth,console_cmds.md §Removed
+nextRegressionTest,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: force NextTest() call on regression system,console_cmds.md §Removed
+Notarget,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: disables the player as a target,console_cmds.md §Removed
+openURL,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: open web browser,console_cmds.md §Removed
+playerInfoIconsState,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: change State the Tango HUD playerInfoIcons,console_cmds.md §Removed
+playerInfoIconsVisible,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Shows/hides the Tango HUD playerInfoIcons,console_cmds.md §Removed
+playFlyThrough,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: play back a fly through,console_cmds.md §Removed
+PlayTest,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: playTest <events\|folder> [startUp] Plays a regression test. Use third argument if running from command line,console_cmds.md §Removed
+playtest_DebugDraw,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: draws the current playtest log info in debug mode, parameter is ms to draw for, 60000 by default",console_cmds.md §Removed
+playtest_SaveAndClear,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: saves the playtest log to a file and clears the data,console_cmds.md §Removed
+playtest_SaveNoClear,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: saves the playtest log to a file does not clear the data,console_cmds.md §Removed
+PlayTestAndExit,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: playTestAndExit <events\|folder> [startUp] Plays a regression test or folder tree, then shuts down the game",console_cmds.md §Removed
+Print,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Prints information about all resources that match the provided name,console_cmds.md §Removed
+printMapStartDeclList,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: MapStart Decl List Print,console_cmds.md §Removed
+PrintSessionCorrelationInfo,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Print session correlation information.,console_cmds.md §Removed
+PrintSharedRenderParms,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Print render parms that are used by both a vertex and fragment program,console_cmds.md §Removed
+r_lightningStormParms,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: r_lightningStormParms <azimuth in degrees> <azimuth window in degrees> <incline in degrees> <incline window in degrees> <max duration> <max brightness> <max frequency> <max period>  set random lightning characteristics,console_cmds.md §Removed
+r_lightningStrikeOnce,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: r_lightningStrikeOnce <azimuth in degrees> <incline in degrees> <duration> <brightness> <frequency 0> <frequency 1> <frequency 2>  trigger one lightning strike,console_cmds.md §Removed
+rebuildRenderProgs,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Deletes one or all of the pre-translated renderprogs and forces them to reload.  Necessary when an include file is modified.,console_cmds.md §Removed
+Reload,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Calls ReloadIfStale() for either all resources, or a specific type",console_cmds.md §Removed
+Remove,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: remove a game entity,console_cmds.md §Removed
+renameFile,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests idFileSystemLocal::RenameFile(), mostly for delete-target and directory change semantics",console_cmds.md §Removed
+RenameResource,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Temporarily replace a resource definition with a different one,console_cmds.md §Removed
+ReportGraphicsDriverVersion,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Prints registry info,console_cmds.md §Removed
+ReportGuardedResources,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Determine which resources tripped their guard pages,console_cmds.md §Removed
+reportHeaps,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: reports the allocations in the global and map heaps,console_cmds.md §Removed
+reportMainMenuFonts,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: reports font usage in main menu,console_cmds.md §Removed
+reportMemoryAllocations,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Reports on all the current memory allocations,console_cmds.md §Removed
+reportMemoryMappedFile,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: dump the current memory mapped file,console_cmds.md §Removed
+reportMeshMemory,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Reports on different vertex/index formats used by md6 meshes,console_cmds.md §Removed
+reportNumRenderModels,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Writes the number of render models in the map to the console,console_cmds.md §Removed
+reportSoundWorld,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Reports emitter / channel information,console_cmds.md §Removed
+ReportStalePointers,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Looks for global heap pointers to the map heap,console_cmds.md §Removed
+reportStaticModelMemory,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Reports on different vertex/index formats used by static models,console_cmds.md §Removed
+ReportStreamFileLog,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Dump the recorded stream file log information,console_cmds.md §Removed
+reportSWFMemory,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Lists all current idSWF dictType objects,console_cmds.md §Removed
+reportTagStrings,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Walks the heap in debug builds,console_cmds.md §Removed
+reportThreadSpeedLogs,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Write a file suitable for excel,console_cmds.md §Removed
+ReportWorldSurfaces,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Reports the total surface and parm count,console_cmds.md §Removed
+resetProfile,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: clears stats, achievements, and loadouts for the master user",console_cmds.md §Removed
+ResourceErrors,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Reports all resource errors,console_cmds.md §Removed
+Resources,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Reports on all the idResourceLists,console_cmds.md §Removed
+s_language,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c),console_cmds.md §Removed
+Sample_GuiModel,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Documentation sample,console_cmds.md §Removed
+Sample_PixelEdges,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Documentation sample,console_cmds.md §Removed
+Sample_Viewport,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Documentation sample,console_cmds.md §Removed
+save1dAtlas,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Save the 1dAtlas bimage to disk,console_cmds.md §Removed
+savegamePrintErrors,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Prints error code corresponding to each bit,console_cmds.md §Removed
+savegameSetErrorBit,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Allows you to set savegame_error by bit instead of integer value,console_cmds.md §Removed
+ScreenShotOffAllDiff,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: This turns off everything that potentially makes the shot different everytime we run the game,console_cmds.md §Removed
+ScreenShotSmokeTestLogic,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: This is the logic for our AutoScreenShotSmokeTest,console_cmds.md §Removed
+setGameFlag,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: set a value of a game flag to the game flag db,console_cmds.md §Removed
+SetGameTimeManagerHz,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Sets the game speed,console_cmds.md §Removed
+setHudVisible,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: set idPlayerHud_Render visible ( HudNo, visible )",console_cmds.md §Removed
+setProfileDefaults,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: sets profile settings to default and saves,console_cmds.md §Removed
+setSpawnCheckFlag,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: set spawnCheckFlag <flagname> <val 0 or 1>,console_cmds.md §Removed
+setStatGame,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: test function for game stats,console_cmds.md §Removed
+SetUiTestParticlesStateTNG,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Set Ui Test Particles State,console_cmds.md §Removed
+ShowAlbedoPrograms,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: show all used lpp albedo program names,console_cmds.md §Removed
+showEntityStats,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: shows stats ( and waste ) for loaded entities,console_cmds.md §Removed
+ShowGamePlayer,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: show player model,console_cmds.md §Removed
+showHUD,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Shows/hides the Tango HUD,console_cmds.md §Removed
+showLoadAnim,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Shows/hides the Tango Loading Animation,console_cmds.md §Removed
+showLoadAnim2,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Shows/hides the Tango Loading Animation,console_cmds.md §Removed
+showMegaShadowMap,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: (workshop) shows a mega shadowmap on the screen for debugging,console_cmds.md §Removed
+ShowOccluderPrograms,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: show all used lpp occluder program names,console_cmds.md §Removed
+ShowShadowPrograms,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: show all used lpp shadow program names,console_cmds.md §Removed
+ShowTexLod,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Adds or removes the models generated by texLod for the current map,console_cmds.md §Removed
+SoundReportFrequencies,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Displays a frequency histogram of all sound files,console_cmds.md §Removed
+SoundReportNonMatchingFrequencies,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Reports sounds that don't match given frquency,console_cmds.md §Removed
+Spawn,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: spawns a game entity,console_cmds.md §Removed
+StartToneMap,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: start tone map anim,console_cmds.md §Removed
+startUI,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: UI - activate,console_cmds.md §Removed
+statsClearAll,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: clears all lifetime stats for the master user,console_cmds.md §Removed
+statsClearGame,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: clears all game stats for the master user,console_cmds.md §Removed
+SteamResetStats,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Reset all of your steam stats,console_cmds.md §Removed
+StepParticleTimeTNG,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: modifies a global particle 'timeline' to debug particles in game,console_cmds.md §Removed
+StopEmitterTestParticlesTNG,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Stop emitter test particles,console_cmds.md §Removed
+StopSlowMotion2,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Stops SlowMotion,console_cmds.md §Removed
+StopTest,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: stopTest Stops a regression test recording or playback,console_cmds.md §Removed
+StopTestFx,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: stops the current test fx,console_cmds.md §Removed
+StopToneMap,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: stop tone map anim,console_cmds.md §Removed
+suicide,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: suicide the player.,console_cmds.md §Removed
+sys_dumpMemory,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Walks the heap and reports stats,console_cmds.md §Removed
+sys_dumpMemorydetail,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Walks the heap and reports stats detail,console_cmds.md §Removed
+sys_setBreakTag,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c),console_cmds.md §Removed
+sys_testAllocPerf,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test allocation performance,console_cmds.md §Removed
+sys_writeMemoryReport,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Walks the heap and writes stats to XML file,console_cmds.md §Removed
+test_dlc_rewards,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Call give dlc rewards on the player,console_cmds.md §Removed
+Test_tngCStringTable,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c),console_cmds.md §Removed
+TestAllIES,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Loads every file in the ies directory,console_cmds.md §Removed
+testArray,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test idArray,console_cmds.md §Removed
+testArrayWrapper,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test idArrayWrapper,console_cmds.md §Removed
+testBrightness,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: testDiskSwap - Testing mainmenu's SP -> MP disk swap,console_cmds.md §Removed
+TestCompressionSpeeds,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Compares zlib and our code,console_cmds.md §Removed
+testCreateOSPath,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: tests idFileSystemLocal::CreateOSPath,console_cmds.md §Removed
+TestCubeImage,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: displays the given cube image mapped to a sphere,console_cmds.md §Removed
+TestDefMemory,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test memory savings,console_cmds.md §Removed
+TestDeInterleaveBits,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: test bit extract,console_cmds.md §Removed
+TestDictIniFile,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests the writing/reading of various items in a dict to/from an ini file,console_cmds.md §Removed
+TestDictJSONFile,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests the writing/reading of various items in a dict to/from a JSON file,console_cmds.md §Removed
+testDiskSwap,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: testDiskSwap - Testing mainmenu's SP -> MP disk swap,console_cmds.md §Removed
+testEnv,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: overrides default dynamic environment processing with a specific declEnv,console_cmds.md §Removed
+TestFMT_X16,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests the X16 texture format to make sure it reads as integers in fragment shaders,console_cmds.md §Removed
+TestFont,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Render text to the screen,console_cmds.md §Removed
+TestFx,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: tests a fx impact,console_cmds.md §Removed
+TestGammaTable,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Checks for perfect inversion,console_cmds.md §Removed
+testGuardPages,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Enables guard pages and performs memory operations to test,console_cmds.md §Removed
+testGuardPagesOnNew,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Enables guard pages and performs memory operations to test,console_cmds.md §Removed
+TestHansoftReport,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests the Hansoft Report code,console_cmds.md §Removed
+TestIES,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests the sampling of IES lights,console_cmds.md §Removed
+TestJiraReport,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests the Jira Report code,console_cmds.md §Removed
+TestJobParallelHQDXTCompress,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: compress an image,console_cmds.md §Removed
+TestLoadImage,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tries to load an image with type based on the extension,console_cmds.md §Removed
+TestLocalReport,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests the Local Report code,console_cmds.md §Removed
+TestMapVolumeFromFadeDB,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests TestMapVolumeFromFadeDB,console_cmds.md §Removed
+TestMaterial,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: displays the given material centered on screen,console_cmds.md §Removed
+testMemoryMappedFile,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: test idMemoryMappedFile,console_cmds.md §Removed
+TestObjLoader,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests the new obj file loader,console_cmds.md §Removed
+TestParseFaceLine,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests part of the obj file parsing,console_cmds.md §Removed
+TestParticleTNG,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests a particle system,console_cmds.md §Removed
+testPlayerCostume,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: change the costume of the player,console_cmds.md §Removed
+TestPlayerViewParticle,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: tests a player view particle,console_cmds.md §Removed
+TestPoisonAllocs,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Check for extremely bad allocation times,console_cmds.md §Removed
+TestPreprocessorMacros,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: check analyze warning,console_cmds.md §Removed
+testPrettyMapName,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: returns the pretty map name of string passed in or current map,console_cmds.md §Removed
+testRemoveAllLocalUsers,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Forces removal of local users - mainly for PC testing,console_cmds.md §Removed
+testRenderProgs,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Builds console specific renderprogs as buildGame will,console_cmds.md §Removed
+TestRnd,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests random number generators,console_cmds.md §Removed
+testRobKeyMotion,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c),console_cmds.md §Removed
+testSaveGameCheck,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: tests existence of savegame,console_cmds.md §Removed
+testSavegameDelete,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: deletes a savegames without confirmation,console_cmds.md §Removed
+testSavegameDeleteAll,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: delete all savegames without confirmation,console_cmds.md §Removed
+testSavegameEnumerate,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: enumerates the savegames available,console_cmds.md §Removed
+testSavegameEnumerateFiles,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: enumerates all the files in a folder (blank for 'current slot' folder, use 'autosave' for the autosave slot)",console_cmds.md §Removed
+TestSaveGameFile,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Exercises the pipelined savegame code,console_cmds.md §Removed
+testSavegameGetCurrentSlot,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: returns the current slot in use,console_cmds.md §Removed
+testSaveGameOutputEnumeratedSavegames,,removed,no,no,"static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: outputs the list of savegames already enumerated, this does not re-enumerate",console_cmds.md §Removed
+testSavegameSetCurrentSlot,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: returns the current slot in use,console_cmds.md §Removed
+TestSignBit,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test the INT32_SIGNBIT functions,console_cmds.md §Removed
+TestStaleIdListReference,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests the test code,console_cmds.md §Removed
+TestStreamFileLog,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Flushes all caches and logs the events to bring everything in,console_cmds.md §Removed
+TestUiTNG,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Tests an ui system,console_cmds.md §Removed
+TestVMTR,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: displays the given vmtr centered on the screen,console_cmds.md §Removed
+testXML,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: tests the idXML classes,console_cmds.md §Removed
+testZipBuilderCombineFiles,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: test routine for memory zip file building,console_cmds.md §Removed
+testZipBuilderExtractFiles,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: test routine for memory zip file extraction,console_cmds.md §Removed
+tngUIFilePathList,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: ui resouce FilePath List / Platform And Language,console_cmds.md §Removed
+ToggleCursorGrab,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Toggles the cursor grab status when mouse input is active.,console_cmds.md §Removed
+togglePlayerStatTracking,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: toggles player stat tracking,console_cmds.md §Removed
+ToggleTrailerCamera,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Toggle the trailer camera,console_cmds.md §Removed
+tutorialHide,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Shows/hides the Tango HUD Tutorial,console_cmds.md §Removed
+tutorialShow,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Shows/hides the Tango HUD Tutorial,console_cmds.md §Removed
+ui_option_brightnessImage_Level,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: change blackLevel of brightness image,console_cmds.md §Removed
+uiEffectBuild,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: uiEffectBuild <##.prt2> Builds the specified UI Effect,console_cmds.md §Removed
+uiShopMenu,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Opens the Shop Menu,console_cmds.md §Removed
+uiSkillsMenu,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Opens the Skills Menu,console_cmds.md §Removed
+unlinkRaceModels,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: remove models we don't want,console_cmds.md §Removed
+upgradeEquippedWeapon,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: upgrade equipped weapon,console_cmds.md §Removed
+VanishTestParticlesTNG,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Vanish test particles,console_cmds.md §Removed
+voicechat_mute,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: TEMP,console_cmds.md §Removed
+vt_testVmtrRead,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Test reading from the VMTR file,console_cmds.md §Removed
+WriteGammaTable,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Writes the static code for the 2.2 gamma table,console_cmds.md §Removed
+wsImageDiffer,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: Screenshot difference,console_cmds.md §Removed
+wsTestSendEmail,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: test if sending email is possible from the machine,console_cmds.md §Removed
+yawToVector,,removed,no,no,static: prints 'CONSOLE COMMAND REMOVED IN SHIPPING RETAIL'; no action; no gate to re-enable (C0 §1c) | original desc: convert a yaw value to a normalized vector,console_cmds.md §Removed

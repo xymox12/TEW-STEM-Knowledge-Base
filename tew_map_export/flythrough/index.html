@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Evil Within – Chapter 6 fileroom fly-through</title>
+<style>
+  :root { --bg:#0d0f12; --panel:rgba(14,16,20,.82); --line:#2a2f37; --text:#d9dde3; --muted:#8b939e; --accent:#c9a46a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
+  canvas { display:block; }
+  #start { position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; gap:14px;
+    background:rgba(5,6,8,.6); z-index:1000; cursor:pointer; }
+  #start.on { display:flex; }
+  #start button { font:600 15px/1 inherit; font-family:inherit; color:var(--bg); background:var(--accent); border:0;
+    border-radius:6px; padding:12px 26px; cursor:pointer; letter-spacing:.02em; }
+  #start button:hover, #start button:focus-visible { filter:brightness(1.12); outline:2px solid var(--text); outline-offset:3px; }
+  #start .panel { display:flex; flex-direction:column; align-items:center; gap:14px; padding:22px 26px; max-width:min(30em, 90vw);
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+  #start p { margin:0; color:var(--muted); text-align:center; }
+  #hud { position:fixed; left:12px; right:12px; bottom:12px; display:flex; gap:10px; align-items:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; flex-wrap:wrap;
+    backdrop-filter:blur(6px); }
+  button { background:#1b1f26; color:var(--text); border:1px solid var(--line); border-radius:6px;
+    padding:6px 10px; font:inherit; cursor:pointer; white-space:nowrap; }
+  button:hover { border-color:var(--accent); }
+  button.on { border-color:var(--accent); color:var(--accent); }
+  input[type=range] { accent-color:var(--accent); }
+  select { background:#1b1f26; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 6px; font:inherit; }
+  output { min-width:2.6em; color:var(--text); font-variant-numeric:tabular-nums; }
+  #scrub { flex:1; min-width:120px; }
+  #lstat { white-space:nowrap; }
+  label { color:var(--muted); display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  #title { position:fixed; left:12px; top:12px; background:var(--panel); border:1px solid var(--line);
+    border-radius:8px; padding:8px 12px; max-width:420px; }
+  #title b { color:var(--accent); font-weight:600; }
+  #title .k { color:var(--muted); font-size:12px; margin-top:4px; }
+  #stop { position:fixed; right:12px; top:12px; background:var(--panel); border:1px solid var(--line);
+    border-radius:8px; padding:6px 12px; color:var(--muted); font-size:12px; }
+  #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:10px; background:var(--bg); z-index:5; }
+  #bar { width:260px; height:4px; background:#222; border-radius:2px; overflow:hidden; }
+  #bar i { display:block; height:100%; width:0; background:var(--accent); }
+  #err { color:#e08a7a; max-width:520px; text-align:center; display:none; }
+  .hide { display:none !important; }
+</style>
+</head>
+<body>
+<div id="loading"><div>Loading fileroom…</div><div id="bar"><i></i></div><div id="err"></div></div>
+
+<div id="title">
+  <b>Chapter 6 · opening fileroom</b>
+  <div class="k" id="help">Guided tour. Switch to <i>Free fly</i> to explore: click the view, then WASD to move, mouse to look, Q/E down/up, Shift faster, Esc to release.</div>
+</div>
+<div id="stop"></div>
+
+<div id="start" role="dialog" aria-label="Start the fly-through">
+  <div class="panel">
+    <button id="startBtn">Start</button>
+    <p>Starts the tour and the radio. Browsers only allow sound after a click or key press;
+       allow autoplay for this page in your browser to skip this screen.</p>
+  </div>
+</div>
+<div id="hud">
+  <button id="play">Pause</button>
+  <button id="restart">Restart</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tour position">
+  <label>Speed <input id="speed" type="range" min="0.2" max="2.5" step="0.1" value="1" style="width:70px"></label>
+  <label>Lighting <select id="lighting">
+    <option value="game">Game lights</option><option value="lamps">Simple lamps</option><option value="both">Both</option>
+  </select></label>
+  <label title="Show the KHR map lights. Cap = how many of the nearest lights to the camera are shown; 256 (default) = all. Lights the game switched off are never enabled"><input type="checkbox" id="maplights" checked> Map lights</label>
+  <label>Cap <input id="cap" type="number" min="0" max="256" step="1" value="256" style="width:54px"></label>
+  <label title="UnrealBloomPass on the viewer render. Off (default) = direct render, no bloom"><input type="checkbox" id="bloom"> Bloom</label>
+  <label title="Bloom strength 0 to 1.5 (quadratic slider: fine steps near 0). Threshold sets which brightness starts to bloom">Bloom str <input id="bloomk" type="range" style="width:70px"><output id="bloomkV"></output></label>
+  <label title="Bloom threshold 0.5 to 3.0 (linear HDR brightness before exposure). Lower = more surfaces bloom; 3.0 = only bulb filaments">Bloom thr <input id="bloomth" type="range" style="width:70px"><output id="bloomthV"></output></label>
+  <label title="Multiplier on the lamp-bulb meshes and the emissive materials (CRT screen, lit panels). 0 = no emissive glow, 1 = as exported">Glow <input id="glow" type="range" style="width:70px"><output id="glowV"></output></label>
+  <label title="Tone-mapping exposure, logarithmic slider (centre = default 0.50, each end = 2 stops)">Exposure <input id="exposure" type="range" style="width:80px"><output id="exposureV"></output></label>
+  <label title="Image-based ambient/reflection light. Saveroom cubemap = the game's env/ng_env_maps/saveroom/saveroom_main (decoded from the package), Hemisphere = flat sky/ground fill">Environment <select id="envsel">
+    <option value="cube">Saveroom cubemap</option><option value="hemi">Hemisphere</option>
+  </select></label>
+  <label title="scales the cubemap's diffuse + specular contribution (material.envMapIntensity). Quadratic slider 0 to 1.6, centre = 0.40">Env <input id="envint" type="range" style="width:80px"><output id="envintV"></output></label>
+  <label title="hemisphere fill (used by the Hemisphere option). Quadratic slider 0 to 2.4, centre = 0.60">Ambient <input id="ambient" type="range" style="width:80px"><output id="ambientV"></output></label>
+  <label title="multiplies the glTF light intensities (candela). Logarithmic slider, centre = 0.20 (3 stops each way)">Gain <input id="gain" type="range" style="width:70px"><output id="gainV"></output></label>
+  <label title="Sebastian (the rigged character export) by the CRT desk in the main hall"><input type="checkbox" id="seb" checked> Sebastian</label>
+  <label title="Sebastian dances (BVH motion baked into sebastian_dance.glb); off = standing, arms down"><input type="checkbox" id="dance" checked> Dance</label>
+  <label title="Sebastian's shadows: soft contact shadow under his feet + a cast shadow from the light that lights him most (the CRT desk lamp)"><input type="checkbox" id="shadows" checked> Shadows</label>
+  <label title="Spin the three ceiling fans about their mount axis (about 70 rpm, independent of frame rate)"><input type="checkbox" id="fans" checked> Fans</label>
+  <label title="The game's shadow-casting lights beside the fans (fileroom_vr00_light_point_5, _15, _34, _8; glb extra noShadows = false) cast shadow maps, so the blades throw moving shadows"><input type="checkbox" id="fanshadows" checked> Fan shadows</label>
+  <label title="How dark the fan blade shadows are (0 = none, 1 = the game light fully shadowed). Each shadow light is split into a shadow-casting part (strength) and a plain twin (1 - strength), so total light is unchanged">Shadow str <input id="fanshk" type="range" min="0" max="1" step="0.01" value="0.35" style="width:70px"><output id="fanshkV">0.35</output></label>
+  <label title="Keep point lights at least 0.25 map units from walls, ceilings and floors (static architecture only; lamps, fixtures and the light's own prop are ignored). Moves are counted in the stats line and window.__lights"><input type="checkbox" id="clamp" checked> Clamp</label>
+  <label title="Light volumes are per-axis in the game (lightRadius x,y,z); three.js has one spherical range (max radius). On: each point/spot light's cutoff is measured in its own ellipsoid, so a light with radius 0.77 x 0.75 x 0.40 stops 0.40 above and below instead of 0.77 (no round patch on the ceiling). URL token -noellipse starts with it off. window.__ellipse has the per-light summary and reach(name)"><input type="checkbox" id="ellipse" checked> Ellipsoid falloff</label>
+  <label id="anomLabel" title="On (default): the known anomalies are hidden. Off: everything exported is shown"><input type="checkbox" id="anom" checked> Hide known anomalies</label>
+  <label title="Positional radio beside Sebastian (radio.ogg/.mp3 if present, else a synthesised loop in time with the dance). Starts on the first click or key press."><input type="checkbox" id="radio" checked> Radio <span id="radioState" style="opacity:.6">off</span></label>
+  <label title="Camera bookmarks matching the in-game reference screenshots (opens free fly at that spot)">View <select id="view">
+    <option value="tour">Tour</option>
+    <option value="1">1 · Fileroom table</option><option value="2">2 · Window and fern</option>
+    <option value="3">3 · Key-locker room</option><option value="4">4 · Desk and CRT</option>
+    <option value="5">5 · Reception (doorway)</option><option value="6">6 · Reception (counter)</option>
+  </select></label>
+  <span id="lstat" style="color:var(--muted);font-size:12px"></span>
+  <button id="mode">Free fly</button>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { createMapLightController, createFanController, createEllipseFalloff } from './map_lights.js';
+
+// ---------------------------------------------------------------- data
+// Route in the game's local map units, Z-up (x, y). Computed offline from a
+// body-height slice of the room geometry with A* and >= 0.15 clearance.
+// Slider scales (round 2). Each slider holds a position; the shown/used value is to(position). URL tokens and the
+// per-mode defaults stay in REAL units (-x0.5 = exposure 0.5), set with from(value).
+const SL = {
+  exposure: { min:-2, max:2, step:0.02, to:p => 0.5 * 2 ** p,   from:v => Math.log2(v / 0.5), fmt:2 },   // 0.125 .. 2.0, centre 0.50
+  envint:   { min:0,  max:1, step:0.01, to:p => 1.6 * p * p,    from:v => Math.sqrt(v / 1.6), fmt:2 },   // 0 .. 1.6, centre 0.40
+  ambient:  { min:0,  max:1, step:0.01, to:p => 2.4 * p * p,    from:v => Math.sqrt(v / 2.4), fmt:2 },   // 0 .. 2.4, centre 0.60
+  gain:     { min:-3, max:3, step:0.05, to:p => 0.2 * 2 ** p,   from:v => Math.log2(v / 0.2), fmt:3 },   // 0.025 .. 1.6, centre 0.20
+  bloomk:   { min:0,  max:1, step:0.01, to:p => 1.5 * p * p,    from:v => Math.sqrt(v / 1.5), fmt:2 },   // 0 .. 1.5
+  bloomth:  { min:0,  max:1, step:0.01, to:p => 0.5 + 2.5 * p,  from:v => (v - 0.5) / 2.5,     fmt:2 },   // 0.5 .. 3.0
+  glow:     { min:0,  max:2, step:0.05, to:p => p,              from:v => v,                  fmt:2 },   // 0 .. 2
+};
+const DEF = { bloomk:0.25, bloomth:1.4, glow:0.75 };
+const FLOOR = -0.17, EYE = 0.45;                 // camera height (local units, Z-up)
+// The room floor under Sebastian measured from fileroom.glb (top of st07_levelsiart_func_siatic_10 at his
+// spot): -0.1719. FLOOR above was a round figure 0.002 higher, which left his soles visibly above the floor.
+const SEB_FLOOR = -0.1719;
+const ROUTE = [[-4.375,7.325],[-4.575,7.075],[-4.825,6.825],[-5.025,6.525],[-5.275,6.325],[-5.525,6.075],[-5.775,5.825],[-5.825,5.525],[-5.825,5.175],[-5.875,4.875],[-5.975,4.575],[-6.025,4.275],[-6.325,4.225],[-6.625,4.075],[-6.925,4.025],[-7.225,3.975],[-7.525,4.025],[-7.225,3.975],[-6.925,3.925],[-6.625,3.875],[-6.325,3.775],[-6.025,3.625],[-5.675,3.625],[-5.325,3.625],[-5.025,3.575],[-4.675,3.625],[-4.325,3.625],[-4.025,3.725],[-3.725,3.825],[-3.425,3.975],[-3.175,4.225],[-2.925,4.025],[-2.575,3.975],[-2.325,3.725],[-2.025,3.575],[-2.325,3.675],[-2.625,3.675],[-2.975,3.675],[-3.275,3.625],[-3.625,3.625],[-3.975,3.625],[-4.275,3.575],[-4.575,3.475],[-4.875,3.525],[-5.225,3.525],[-5.575,3.525],[-5.825,3.325],[-6.075,3.075],[-6.325,2.825],[-6.425,2.525],[-6.375,2.225],[-6.325,1.925],[-6.125,1.675],[-5.825,1.475],[-5.525,1.375],[-5.225,1.325],[-4.875,1.325],[-4.575,1.275],[-4.275,1.325],[-3.975,1.425],[-3.675,1.525],[-3.375,1.625],[-3.075,1.625],[-3.375,1.625],[-3.675,1.525],[-3.925,1.325],[-4.175,1.075],[-4.225,1.025]];
+// Points of interest the camera turns towards when nearby: [x, y, z target], [x, y centre, radius], label
+const POIS = [
+  { t:[-4.4,8.5,0.35],  at:[-4.4,7.3], r:0.55, label:'Archive · filing cabinets' },
+  { t:[-9.6,4.0,0.55],  at:[-7.4,4.0], r:0.9,  label:'Main hall · west window' },
+  { t:[-0.6,3.6,0.45],  at:[-2.2,3.6], r:0.8,  label:'Main hall · east archway' },
+  { t:[-4.6,0.30,0.20], at:[-4.6,1.25], r:1.4, label:'Key lockers' },
+  { t:[-3.9,2.35,0.30], at:[-3.2,1.62], r:0.45, label:'Key lockers · north bank' },
+];
+const zup = (x, y, z) => new THREE.Vector3(x, z, -y);   // game Z-up -> glTF Y-up
+// Camera bookmarks matching the in-game reference screenshots (game local units, Z-up): eye, target, vertical FOV.
+const SHOTS = {
+  1: { p:[-4.75,8.30,0.60], t:[-6.5,6.0,0.00],  fov:55, label:'Fileroom table' },
+  2: { p:[-5.60,4.00,0.45], t:[-8.2,4.3,0.42],  fov:50, label:'Window and fern' },
+  3: { p:[-6.60,1.25,0.45], t:[-2.6,1.35,0.30], fov:55, label:'Key-locker room' },
+  4: { p:[-6.30,3.75,0.50], t:[-3.5,5.2,0.25],  fov:50, label:'Desk and CRT' },
+  5: { p:[-2.10,1.90,0.50], t:[0.5,1.0,0.48],   fov:55, label:'Reception (doorway)' },
+  6: { p:[-1.35,2.15,0.45], t:[-1.5,-0.8,0.30], fov:55, label:'Reception (counter)' },
+};
+
+// ---------------------------------------------------------------- scene
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = true;                // only Sebastian casts, from one light (see "Shadows"); the room casts none (perf)
+renderer.shadowMap.type = THREE.PCFShadowMap;      // PCF honours shadow.radius (soft edge); PCFSoft ignores it
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f12);
+scene.fog = new THREE.Fog(0x0d0f12, 6, 18);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.02, 60);
+
+// ---- viewer render. The plain renderer.render is the only look. Bloom (off by default) switches the frame to a composer:
+// RenderPass -> UnrealBloomPass -> OutputPass (same tone mapping and sRGB output as the direct render).
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(Math.min(devicePixelRatio, 2));
+let renderPass = null;   // created once the scene exists
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.12, 0.4, 2.0);   // strength (slider), radius, threshold: 2.0 = only true HDR highlights (bulbs)
+// viewer defaults: applied after the lighting mode at load
+const VIEW = { env: 0.5, exposure: 0.7, gain: 0.35 };
+function draw() { if ($('bloom').checked) composer.render(); else renderer.render(scene, camera); }
+
+const hemi = new THREE.HemisphereLight(0xdfe6ee, 0x3a332b, 1.15);
+scene.add(hemi);
+// ---- image-based lighting from the game's own environment cubemap.
+// env/ng_env_maps/saveroom/saveroom_main_px (256 px, BC1) decoded by out/bimage.py and re-sampled into three's cube slots
+// by out/make_three_cube.py. Only used for lighting/reflections (never drawn as background).
+let envMode = 'cube', envTex = null;
+const stdMaterials = [];
+new THREE.CubeTextureLoader().load(['px','nx','py','ny','pz','nz'].map(n => './env/saveroom_main_' + n + '.png'), cube => {
+  cube.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(renderer);
+  envTex = pm.fromCubemap(cube).texture;
+  pm.dispose(); cube.dispose();
+  applyEnv();
+});
+// ---- lighting modes. Per-mode defaults (ambient = hemisphere fill, exposure, headlamp on the camera).
+// Game lights: the decoded idLight records exported as KHR_lights_punctual (loaded from the glb below).
+const MODES = {
+  game:  { ambient: 0.60, exposure: 0.5, cam: 0.00, env: 0.4 },
+  lamps: { ambient: 1.15, exposure: 0.7, cam: 0.70, env: 0.6 },
+  both:  { ambient: 0.40, exposure: 0.7, cam: 0.00, env: 0.6 },
+};
+const decalMeshes = [], glassMeshes = [], bulbMeshes = [], windowBoxes = [], foliageMats = new Set();
+// foliage: the material decl keeps its colour under "transmap" (not "diffusemap"), so the exporter left it untextured.
+// tex/<name>.png = transmap RGB + cut-out mask (green channel of the _s map) as alpha, decoded from the package's BC1 bimage.
+const FOLIAGE_TEX = { 'ns_foliage00_ng': './tex/ns_foliage00.png' };
+// lamp bulbs: id Tech "add" materials (drawn additively in game, flat grey texture) on the lamp models
+const BULB_RE = /add_tex_00|_add_texture|lamp_add/i;
+const DECAL_RE = /materials\/leaking\/|materials\/splatter\/|bloodshader/i;
+const gameLights = [];                             // THREE lights created by GLTFLoader from KHR_lights_punctual
+let hideAnomalies = true;                           // toggle "Hide known anomalies" (on by default)
+const statText = info => info.visible + ' / ' + info.total + ' game lights (cap ' + info.cap + ')'
+  + (info.clampOn ? ', ' + info.clamped + ' clamped' + (info.clamped ? ' (max ' + info.clampMax.toFixed(2) + ')' : '') : '')
+  + (hideAnomalies ? ', anomalies hidden' : '');
+const mapLights = createMapLightController({
+  scene, camera, cap: 256, enabled: true,
+  // startOff / off = lights the game itself has switched off.  userData.anomaly marks real exported lights that look
+  // wrong in this viewer; they stay hidden while "Hide known anomalies" is on (default on).
+  isOff: o => !!(o.userData && (o.userData.startOff || o.userData.off || (hideAnomalies && o.userData.anomaly))),
+  onChange: info => {
+    window.__lights = info;
+    const el = document.getElementById('lstat');
+    if (el && mode !== 'lamps') {
+      el.textContent = statText(info);
+    }
+  },
+});
+const fans = createFanController({ scene, spin: true, shadows: true, strength: 0.35, getGain: () => gain });
+const ellipse = createEllipseFalloff({ scene, enabled: !/noellipse/.test(location.hash) });   // patches lit materials; hooks scene.onBeforeRender
+let mode = 'game', gain = 1;
+const lamps = new THREE.Group(); scene.add(lamps);
+for (const [x, y] of [[-4.6,7.2],[-5.6,4.0],[-3.0,3.8],[-7.4,4.0],[-4.6,1.4]]) {
+  const l = new THREE.PointLight(0xffd9a8, 2.2, 4.5, 1.6);
+  l.position.copy(zup(x, y, 1.45)); lamps.add(l);
+}
+const camLight = new THREE.PointLight(0xffffff, MODES.lamps.cam, 3, 2); camera.add(camLight); scene.add(camera);
+
+// ---------------------------------------------------------------- tour path
+const pts = ROUTE.map(([x, y]) => zup(x, y, EYE));
+const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
+const LEN = curve.getLength();
+const SPEED = 0.55;                          // local units / second at speed 1
+let u = 0, playing = true, freeFly = false, holdTour = false;   // holdTour: waiting on the start screen
+
+const lookV = new THREE.Vector3();
+const lookTarget = new THREE.Vector3();
+function desiredLook(pos, uu) {
+  const ahead = curve.getPointAt(Math.min(uu + 0.6 / LEN, 1));
+  const dir = ahead.clone().sub(pos);
+  if (dir.lengthSq() < 1e-6) dir.copy(lookV).sub(pos);
+  dir.y = 0; dir.normalize();
+  let best = null, bw = 0;
+  const p2 = new THREE.Vector2(pos.x, -pos.z);
+  for (const p of POIS) {
+    const d = p2.distanceTo(new THREE.Vector2(p.at[0], p.at[1]));
+    const w = THREE.MathUtils.smoothstep(p.r - d, 0, p.r * 0.6);
+    if (w > bw) { bw = w; best = p; }
+  }
+  const tgt = pos.clone().addScaledVector(dir, 2).setY(pos.y - 0.05);
+  if (best) tgt.lerp(zup(...best.t), bw * 0.85);
+  stopEl.textContent = best && bw > 0.3 ? best.label : '';
+  return tgt;
+}
+
+// ---------------------------------------------------------------- free fly
+const controls = new PointerLockControls(camera, renderer.domElement);
+const keys = {};
+addEventListener('keydown', e => { keys[e.code] = true; });
+addEventListener('keyup', e => { keys[e.code] = false; });
+renderer.domElement.addEventListener('click', () => {
+  if (freeFly && !controls.isLocked) { try { controls.lock(); } catch (_) {} }
+});
+// drag-to-look fallback when pointer lock is refused
+let drag = null;
+renderer.domElement.addEventListener('pointerdown', e => { if (freeFly && !controls.isLocked) drag = [e.clientX, e.clientY]; });
+addEventListener('pointerup', () => drag = null);
+addEventListener('pointermove', e => {
+  if (!drag || controls.isLocked) return;
+  const eu = new THREE.Euler(0, 0, 0, 'YXZ').setFromQuaternion(camera.quaternion);
+  eu.y -= (e.clientX - drag[0]) * 0.004; eu.x -= (e.clientY - drag[1]) * 0.004;
+  eu.x = Math.max(-1.5, Math.min(1.5, eu.x));
+  camera.quaternion.setFromEuler(eu); drag = [e.clientX, e.clientY];
+});
+
+// ---------------------------------------------------------------- UI
+const $ = id => document.getElementById(id);
+const stopEl = $('stop');
+const slv = id => SL[id].to(+$(id).value);
+const setSl = (id, v) => { $(id).value = SL[id].from(Math.max(SL[id].to(SL[id].min), Math.min(SL[id].to(SL[id].max), v))); };   // real value in, clamped to the slider's range
+for (const id of Object.keys(SL)) { const e = $(id), c = SL[id]; e.min = c.min; e.max = c.max; e.step = c.step; }
+setSl('bloomk', DEF.bloomk); setSl('bloomth', DEF.bloomth); setSl('glow', DEF.glow); setSl('exposure', VIEW.exposure); setSl('envint', VIEW.env);
+setSl('ambient', MODES.game.ambient); setSl('gain', VIEW.gain);
+applyBloomK(); applyExposure(); applyEnv(); applyAmbient(); applyGain();
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+$('restart').onclick = () => {
+  u = 0; playing = true; $('play').textContent = 'Pause'; snapLook();
+  restartDance();                                            // dance and music start over together
+};
+$('scrub').oninput = e => { u = e.target.value / 1000; snapLook(); };
+function applyMode(m, resetSliders) {
+  mode = m;
+  lamps.visible = m !== 'game';
+  const on = m !== 'lamps';
+  mapLights.setEnabled(on && $('maplights').checked);
+  camLight.intensity = MODES[m].cam;
+  if (resetSliders) { setSl('ambient', MODES[m].ambient); setSl('exposure', MODES[m].exposure); setSl('envint', MODES[m].env); }
+  applyAmbient(); applyExposure(); applyEnv(); updateStat();
+}
+function applyAmbient() { hemi.intensity = slv('ambient'); $('ambientV').textContent = slv('ambient').toFixed(SL.ambient.fmt); }
+function applyEnv() {
+  const cube = envMode === 'cube' && envTex;
+  scene.environment = cube ? envTex : null;
+  hemi.visible = !cube;                       // the cubemap replaces the hemisphere fill
+  const k = slv('envint'); $('envintV').textContent = k.toFixed(SL.envint.fmt);
+  for (const m of stdMaterials) { m.envMapIntensity = k; }
+  $('envsel').value = envMode;
+  $('ambient').disabled = !!cube; $('envint').disabled = !cube;
+}
+$('envsel').onchange = e => { envMode = e.target.value; applyEnv(); };
+$('envint').oninput = applyEnv;
+function applyExposure() { renderer.toneMappingExposure = slv('exposure'); $('exposureV').textContent = slv('exposure').toFixed(SL.exposure.fmt); }
+function applyBloomK() { bloomPass.strength = slv('bloomk'); $('bloomkV').textContent = slv('bloomk').toFixed(SL.bloomk.fmt);
+  bloomPass.threshold = slv('bloomth'); $('bloomthV').textContent = slv('bloomth').toFixed(SL.bloomth.fmt); }
+// Glow: scales the bulb meshes (MeshBasicMaterial, HDR colour) and every emissive standard material together
+const emissiveMats = [];
+function applyGlow() {
+  const k = slv('glow'); $('glowV').textContent = k.toFixed(SL.glow.fmt);
+  for (const o of bulbMeshes) if (o.userData.bulbBase) o.material.color.copy(o.userData.bulbBase).multiplyScalar(k);
+  for (const m of emissiveMats) m.emissiveIntensity = (m.userData.emissiveBase ?? 1) * k;
+}
+function applyFanShK() { const k = +$('fanshk').value; $('fanshkV').textContent = k.toFixed(2); fans.setStrength(k); }
+function applyGain() {
+  gain = slv('gain'); $('gainV').textContent = gain.toFixed(SL.gain.fmt);
+  for (const l of gameLights) l.intensity = l.userData.baseIntensity * gain;
+}
+function updateStat() {
+  const info = mapLights.info;
+  $('lstat').textContent = mode === 'lamps' ? '5 lamps' : statText(info);
+}
+$('lighting').onchange = e => applyMode(e.target.value, true);
+$('maplights').onchange = () => {
+  mapLights.setEnabled(mode !== 'lamps' && $('maplights').checked);
+  updateStat();
+};
+$('cap').onchange = e => {
+  const n = Math.max(0, Math.min(256, parseInt(e.target.value || '0', 10) || 0));
+  e.target.value = n;
+  mapLights.setCap(n);
+  updateStat();
+};
+$('bloom').onchange = e => { bloomPass.enabled = !!e.target.checked; };
+$('fans').onchange = e => fans.setSpin(e.target.checked);
+$('fanshadows').onchange = e => fans.setShadows(e.target.checked);
+$('clamp').onchange = e => { mapLights.setClamp(e.target.checked); updateStat(); };
+$('ellipse').onchange = e => ellipse.setEnabled(e.target.checked);
+function applyAnomalies() { for (const o of decalMeshes) o.visible = !hideAnomalies; }
+$('anom').onchange = e => { hideAnomalies = e.target.checked; applyAnomalies(); mapLights.refresh(); updateStat(); };
+$('ambient').oninput = applyAmbient; $('exposure').oninput = applyExposure; $('gain').oninput = applyGain;
+$('bloomk').oninput = applyBloomK; $('bloomth').oninput = applyBloomK; $('glow').oninput = applyGlow; $('fanshk').oninput = applyFanShK;
+$('mode').onclick = () => setFreeFly(!freeFly);
+function snapLook() { const p = curve.getPointAt(u); camera.position.copy(p); lookV.copy(desiredLook(p, u)); }
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+});
+
+// Viewer defaults for envint / exposure / gain (set at load, after the lighting mode)
+function applyViewDefaults() {
+  setSl('envint', VIEW.env); setSl('exposure', VIEW.exposure); setSl('gain', VIEW.gain);
+  applyEnv(); applyExposure(); applyGain();
+}
+function setFreeFly(on) {
+  freeFly = on;
+  $('mode').classList.toggle('on', freeFly);
+  $('mode').textContent = freeFly ? 'Back to tour' : 'Free fly';
+  for (const id of ['play','restart','scrub']) $(id).disabled = freeFly;
+  if (!freeFly) { if (controls.isLocked) controls.unlock(); camera.fov = 70; camera.updateProjectionMatrix(); $('view').value = 'tour'; snapLook(); }
+  stopEl.textContent = freeFly ? 'Click the view to look around' : '';
+}
+function gotoShot(n) {
+  const s = SHOTS[n]; if (!s) return;
+  setFreeFly(true);
+  camera.position.copy(zup(...s.p)); camera.lookAt(zup(...s.t));
+  camera.fov = s.fov; camera.updateProjectionMatrix();
+  $('view').value = String(n); stopEl.textContent = 'View ' + n + ' · ' + s.label;
+}
+$('view').onchange = e => e.target.value === 'tour' ? setFreeFly(false) : gotoShot(+e.target.value);
+// ---------------------------------------------------------------- Sebastian
+// sebastian.glb = tew_character_export's sebastian_rigged.glb (same units as the map: 1 glTF unit = 1 map unit).
+// The model faces +X; standing, it is posed with the rig's own hinge axes (rig/hinges.json): upper arms 43 deg = arms down.
+// sebastian_dance.glb (optional) = the same model with BVH dance clips baked by tew_character_export's
+// scripts/retarget_bvh.py: 'dance_inplace' (default; this spot has 0.64 clearance, the clip reaches ~0.3)
+// and 'dance' (with the actor's root travel, a ~1.0 x 0.4 path: #...-travel, may clip the furniture).
+const SEB = { at:[-4.06, 4.36], face:[0, -1], pose:{ l_upperarm:[[0,0,1],43], r_upperarm:[[0,0,-1],43] },
+              clip:'dance_inplace' };
+let seb = null, sebMixer = null, sebAction = null, sebClips = [], sebBind = null;
+// Limb helpers. The game's stored skeleton hangs some weighted helpers (sup_upperarm_00/01, sup_elbow,
+// sup_forearm_00/01, sup_knee) where plain parenting does not move them as the limb moves; the game drives
+// each with a rule from Sebastian's pl0000.md6 `expressions` table: the helper takes a share (s0 of the
+// twist, s1 of the swing) of a reference joint's local rotation. tew_character_export parses that table
+// into helper_rules.json (git-ignored here, copy it next to this page); this is the same code as its
+// viewer. The baked dance already contains the helper motion; this is only for the standing pose.
+// Without helper_rules.json the page falls back to SEB_FOLLOW (helpers rigidly follow their segment).
+const SEB_FOLLOW = [['l_sup_upperarm_00', 'l_upperarm'], ['r_sup_upperarm_00', 'r_upperarm'],
+                    ['l_sup_elbow', 'l_forearm'], ['r_sup_elbow', 'r_forearm'],
+                    ['l_sup_knee', 'l_shin'], ['r_sup_knee', 'r_shin']];
+let sebHelperSpec = null, sebHelpers = [], sebFollow = [];
+const sebHelperRules = fetch('./helper_rules.json').then(r => r.ok ? r.json() : null).catch(() => null)
+  .then(spec => { sebHelperSpec = spec; return spec; });
+function quatPow(q, p) {
+  const n = Math.hypot(q.x, q.y, q.z);
+  if (n < 1e-9) return new THREE.Quaternion();
+  const angle = 2 * Math.atan2(n, q.w);
+  return new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(q.x / n, q.y / n, q.z / n), angle * p);
+}
+function twistSwing(q, axis) {
+  if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+  const dot = q.x * axis.x + q.y * axis.y + q.z * axis.z;
+  const tw = new THREE.Quaternion(axis.x * dot, axis.y * dot, axis.z * dot, q.w).normalize();
+  if (tw.w < 0) tw.set(-tw.x, -tw.y, -tw.z, -tw.w);
+  return [tw, q.clone().multiply(tw.clone().invert())];
+}
+function sebFollowSetup() {                 // call in the bind pose
+  seb.updateMatrixWorld(true);
+  sebHelpers = []; sebFollow = [];
+  const table = sebHelperSpec && sebHelperSpec.tables && (sebHelperSpec.tables.body || sebHelperSpec.tables.coat);
+  for (const spec of (table && table.rules) || []) {
+    const helper = seb.getObjectByName(spec.helper), ref = seb.getObjectByName(spec.joint_ref);
+    if (!helper || !ref || !ref.parent) continue;
+    const helperWorld = helper.getWorldQuaternion(new THREE.Quaternion());
+    const parentWorld = ref.parent.getWorldQuaternion(new THREE.Quaternion());
+    const axis = ref.getWorldPosition(new THREE.Vector3()).sub(ref.parent.getWorldPosition(new THREE.Vector3()))
+      .normalize().applyQuaternion(helperWorld.clone().invert()).normalize();
+    sebHelpers.push({ helper, ref, helperBindLocal: helper.quaternion.clone(), refBindLocal: ref.quaternion.clone(),
+                      c: helperWorld.clone().invert().multiply(parentWorld), axis, s0: spec.s0, s1: spec.s1 });
+  }
+  if (sebHelpers.length) return;
+  for (const [hn, dn] of SEB_FOLLOW) {      // fallback stand-in
+    const h = seb.getObjectByName(hn), d = seb.getObjectByName(dn);
+    if (!h || !d || h.parent === d) continue;
+    const dq = d.getWorldQuaternion(new THREE.Quaternion()), hq = h.getWorldQuaternion(new THREE.Quaternion());
+    sebFollow.push([h, d, dq.invert().multiply(hq), d.worldToLocal(h.getWorldPosition(new THREE.Vector3()))]);
+  }
+}
+function sebFollowApply() {
+  seb.updateMatrixWorld(true);
+  const swapOrder = sebHelperSpec && sebHelperSpec.mapping && sebHelperSpec.mapping !== 'twist_swing';
+  const swFirst = sebHelperSpec && sebHelperSpec.compose && sebHelperSpec.compose !== 'tw_sw';
+  for (const it of sebHelpers) {
+    const delta = it.ref.quaternion.clone().multiply(it.refBindLocal.clone().invert());
+    const q = it.c.clone().multiply(delta).multiply(it.c.clone().invert());
+    const [tw, sw] = twistSwing(q, it.axis);
+    const twS = quatPow(tw, swapOrder ? it.s1 : it.s0), swS = quatPow(sw, swapOrder ? it.s0 : it.s1);
+    it.helper.quaternion.copy(it.helperBindLocal).multiply(swFirst ? swS.multiply(twS) : twS.multiply(swS));
+    it.helper.updateMatrixWorld(true);
+  }
+  const q = new THREE.Quaternion(), pq = new THREE.Quaternion(), v = new THREE.Vector3();
+  for (const [h, d, rel, off] of sebFollow) {
+    d.getWorldQuaternion(q).multiply(rel);
+    h.quaternion.copy(h.parent.getWorldQuaternion(pq).invert().multiply(q));
+    h.position.copy(h.parent.worldToLocal(d.localToWorld(v.copy(off))));
+    h.updateMatrixWorld(true);
+  }
+}
+function sebStand() {                       // bind pose + arms down
+  for (const [o, q, p] of sebBind) { o.quaternion.copy(q); o.position.copy(p); }
+  for (const [name, [ax, deg]] of Object.entries(SEB.pose)) {
+    const b = seb.getObjectByName(name);
+    if (b) b.rotateOnAxis(new THREE.Vector3(...ax).normalize(), deg * Math.PI / 180);
+  }
+  sebFollowApply();
+}
+function sebDance(on) {
+  if (!seb) return;
+  if (sebMixer) sebMixer.stopAllAction();
+  sebAction = null;
+  const clip = sebClips.find(c => c.name === SEB.clip) || sebClips[0];
+  if (on && clip) { sebAction = sebMixer.clipAction(clip).reset().play(); window.__seb && (window.__seb.clip = clip.name); }
+  else sebStand();
+}
+function placeSebastian(g, file) {
+  seb = g.scene;
+  seb.position.copy(zup(SEB.at[0], SEB.at[1], SEB_FLOOR));
+  // yaw: model forward +X (three) -> game direction SEB.face, i.e. three (fx, 0, -fy)
+  seb.rotation.y = Math.atan2(SEB.face[1], SEB.face[0]);
+  sebBind = [];
+  seb.traverse(o => { sebBind.push([o, o.quaternion.clone(), o.position.clone()]); if (o.isMesh) o.frustumCulled = false; });  // skinned: bind-space bounds would cull wrongly
+  sebFollowSetup();                         // with the stand-in until the rules arrive
+  sebHelperRules.then(() => {               // then redo it from the bind pose with the game's rules
+    if (!sebHelperSpec) return;
+    const dancing = !!sebAction;
+    for (const [o, q, p] of sebBind) { o.quaternion.copy(q); o.position.copy(p); }
+    sebFollowSetup();
+    if (!dancing) sebStand(); else sebDance(true);
+    window.__seb && (window.__seb.helpers = sebHelpers.length);
+  });
+  sebClips = g.animations;
+  if (sebClips.length) sebMixer = new THREE.AnimationMixer(seb);
+  else { $('dance').checked = false; $('dance').disabled = true; }
+  window.__seb = { ok: true, file, clip: null, bones: seb.getObjectByName('origin') ? 'rig' : 'no rig' };
+  sebDance($('dance').checked);
+  seb.visible = $('seb').checked;
+  scene.add(seb);
+  ellipse.patch(seb);
+  whenReady(setupShadows);
+}
+function loadSebastian() {
+  const fail = err => { console.warn('sebastian.glb not loaded:', err && err.message || err);
+    $('seb').disabled = $('dance').disabled = true; window.__seb = { ok: false }; };
+  new GLTFLoader().load('./sebastian_dance.glb', g => placeSebastian(g, 'sebastian_dance.glb'), undefined,
+    () => new GLTFLoader().load('./sebastian.glb', g => placeSebastian(g, 'sebastian.glb'), undefined, fail));
+}
+$('seb').onchange = e => { if (seb) seb.visible = e.target.checked; applyShadows(); };
+$('dance').onchange = e => sebDance(e.target.checked);
+window.__sebTime = t => { if (sebAction) { sebMixer.setTime(t); } };   // test hook: jump the dance to t seconds
+
+// ---------------------------------------------------------------- Radio
+// An invisible positional sound source beside Sebastian (THREE.PositionalAudio, HRTF panning, inverse
+// distance roll-off; the AudioListener rides on the camera, so it pans and fades as the camera moves).
+// Music: radio.ogg / radio.mp3 in this folder if present (your own file; loops, not tempo-locked).
+// Otherwise a loop is synthesised in the browser (no download): 34 bars at 128.77 BPM = exactly the
+// dance clip's 63.37 s, beats 0.15 s into the clip where the actor's hips drop (measured from the BVH).
+// While that loop plays, the audio clock drives the dance time, so music and dance stay locked.
+// Browsers only start audio after a click or key press: the radio starts on the first one.
+const RADIO = { at:[-4.5, 4.5], z:0.30, ref:0.6, rolloff:1.4, volume:0.9,
+                bpm:128.7745, bars:34, beat0:0.15 };
+let listener = null, radio = null, radioSynth = false, radioStart = 0, radioState = 'off';
+function radioStatus(t) { radioState = t; $('radioState').textContent = t; window.__radio = { state: t, synth: radioSynth }; }
+
+async function synthLoop(ctx0) {
+  // Fast build: the 34 bars use only 13 distinct bar types (8-bar main cycle, intro, break, outro), so each
+  // type is rendered once, dry, in its own small OfflineAudioContext (in parallel); the bars are overlap-added
+  // into the full loop; then one last render runs the whole loop through the radio chain.
+  const t0 = performance.now();
+  const SR = 44100, beat = 60 / RADIO.bpm, bar = 4 * beat, dur = RADIO.bars * bar, tail = 1.5;
+  const noiseData = new Float32Array(SR); for (let i = 0; i < SR; i++) noiseData[i] = Math.random() * 2 - 1;
+  const prog = [[110, [220, 261.63, 329.63]], [87.31, [174.61, 220, 261.63]], [98, [196, 246.94, 293.66]], [82.41, [164.81, 196, 246.94]]];
+  async function renderBar(m, intro, brk, outro) {           // m = bar index mod 8 (chord, stab parity)
+    const ctx = new OfflineAudioContext(1, Math.ceil((bar + tail) * SR), SR);
+    const bus = ctx.destination;
+    const noise = ctx.createBuffer(1, SR, SR); noise.copyToChannel(noiseData, 0);
+    const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+    const kick = t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+      env(g, t, 0.003, 1.0, 0.32); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.4); };
+    const noiseHit = (t, f, type, peak, d) => { const n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = noise;
+      fl.type = type; fl.frequency.value = f; env(g, t, 0.002, peak, d); n.connect(fl); fl.connect(g); g.connect(bus); n.start(t, Math.random() * 0.5); n.stop(t + d + 0.05); };
+    const clap = t => { for (const dt of [0, 0.012, 0.024]) noiseHit(t + dt, 1400, 'bandpass', 0.45, 0.12); noiseHit(t + 0.03, 1200, 'bandpass', 0.25, 0.25); };
+    const tone = (t, f, type, peak, d, cut, q = 1) => { const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = cut; fl.Q.value = q; env(g, t, 0.005, peak, d);
+      o.connect(fl); fl.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.1); };
+    const [root, chord] = prog[(m >> 1) % 4];               // A minor groove, two bars per chord: Am F G Em
+    for (let b = 0; b < 4; b++) {
+      const t = b * beat;
+      if (!intro && !brk) kick(t);
+      if (!intro && (b === 1 || b === 3)) clap(t);
+      noiseHit(t + beat / 2, 8000, 'highpass', 0.16, 0.05);                 // off-beat hat
+      if (!brk) noiseHit(t, 9000, 'highpass', 0.06, 0.03);
+      if (!intro && !brk) { tone(t, root, 'sawtooth', 0.32, beat * 0.45, 520, 5);   // bass: root, octave
+                            tone(t + beat / 2, root * 2, 'sawtooth', 0.22, beat * 0.3, 700, 5); }
+      if (!intro && (b === 1 || b === 3 || (b === 2 && m % 2)))               // chord stabs on the "and"
+        for (const f of chord) tone(t + beat / 2, f, 'square', 0.05, 0.16, 2200);
+    }
+    if (brk || outro || intro) for (const f of chord) tone(0, f, 'triangle', 0.07, bar, 3000);  // pad
+    return (await ctx.startRendering()).getChannelData(0);
+  }
+  // which bar type each bar uses
+  const kinds = [], key = [];
+  for (let i = 0; i < RADIO.bars; i++) {
+    const k = [i % 8, i < 2, i === 16 || i === 17, i >= RADIO.bars - 1];
+    const id = k.join('|'); if (!kinds.find(x => x.id === id)) kinds.push({ id, k }); key.push(id);
+  }
+  const rendered = Object.fromEntries(await Promise.all(kinds.map(async ({ id, k }) => [id, await renderBar(...k)])));
+  // overlap-add the bars, folding anything past the loop end back onto the start (seamless loop)
+  const n = Math.round(dur * SR), dry = new Float32Array(n);
+  for (let i = 0; i < RADIO.bars; i++) {
+    const src = rendered[key[i]], off = Math.round((RADIO.beat0 + i * bar) * SR);
+    for (let j = 0; j < src.length; j++) dry[(off + j) % n] += src[j];
+  }
+  // radio chain over the whole loop: glue compressor -> soft clip -> small-speaker band
+  // with a 1 s lead-in of the loop's own end, so the filters and compressor are already settled at the seam
+  const lead = SR, ctx = new OfflineAudioContext(1, lead + n, SR);
+  const srcBuf = ctx.createBuffer(1, lead + n, SR), sd = srcBuf.getChannelData(0);
+  sd.set(dry.subarray(n - lead), 0); sd.set(dry, lead);
+  const src = ctx.createBufferSource(); src.buffer = srcBuf;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+  const clip = ctx.createWaveShaper(); const k = new Float32Array(1024);
+  for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; k[i] = Math.tanh(1.6 * x) / Math.tanh(1.6); } clip.curve = k;
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 220;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = 0.9;
+  const out = ctx.createGain(); out.gain.value = 0.8;
+  src.connect(comp); comp.connect(clip); clip.connect(hp); hp.connect(lp); lp.connect(out); out.connect(ctx.destination);
+  src.start(0);
+  const wet = (await ctx.startRendering()).getChannelData(0);
+  const buf = ctx0.createBuffer(1, n, SR), o = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) o[i] = wet[lead + i] + (Math.random() * 2 - 1) * 0.004;  // a little radio hiss
+  window.__synthMs = Math.round(performance.now() - t0);
+  return buf;
+}
+
+function setupRadio() {
+  listener = new THREE.AudioListener(); camera.add(listener);
+  radio = new THREE.PositionalAudio(listener);
+  radio.setRefDistance(RADIO.ref); radio.setRolloffFactor(RADIO.rolloff); radio.setDistanceModel('inverse');
+  radio.setVolume(RADIO.volume); radio.setLoop(true);
+  radio.position.copy(zup(RADIO.at[0], RADIO.at[1], FLOOR + RADIO.z)); scene.add(radio);
+  const ctx = listener.context;
+  radioStatus('loading');
+  const useSynth = () => synthLoop(ctx).then(buf => { radioSynth = true; ready(buf); })
+                                      .catch(err => { console.warn('radio synth failed', err); radioStatus('error'); });
+  const ready = buf => { radio.setBuffer(buf); radioStatus('ready'); window.__radioBuffer = buf; startRadio(); };
+  const loader = new THREE.AudioLoader();
+  loader.load('./radio.ogg', ready, undefined, () => loader.load('./radio.mp3', ready, undefined, useSynth));
+  const gesture = () => { if (ctx.state !== 'running') ctx.resume().then(startRadio); else startRadio(); };
+  // Start screen: shown only when the browser is holding audio back (and the radio is wanted).
+  // Its click is the user gesture that unlocks sound; the tour waits behind it so both start together.
+  if (ctx.state !== 'running' && $('radio').checked && !/noradio/.test(location.hash)) {
+    holdTour = true; $('start').classList.add('on'); $('startBtn').focus();
+    const go = () => { if (!holdTour) return; holdTour = false; $('start').classList.remove('on'); gesture(); };
+    $('start').addEventListener('click', go);
+    addEventListener('keydown', go);
+    ctx.addEventListener('statechange', () => { if (ctx.state === 'running') go(); });   // allowed some other way
+  }
+  addEventListener('pointerdown', gesture); addEventListener('keydown', gesture);
+}
+function startRadio() {
+  if (!radio || !radio.buffer || !$('radio').checked || radio.isPlaying) return;
+  if (listener.context.state !== 'running') { radioStatus('click to start'); return; }
+  const dur = radio.buffer.duration;
+  radio.offset = (radioSynth && sebAction) ? (sebAction.time % dur) : 0;  // pick up where the dance is
+  radio.play(); radioStart = listener.context.currentTime - radio.offset;
+  radioStatus(radioSynth ? 'playing (synth, in time)' : 'playing (radio file)');
+}
+function stopRadio() { if (radio && radio.isPlaying) radio.stop(); if (radio && radio.buffer) radioStatus('off'); }
+// audio is the clock while the synthesised loop plays: returns the dance time, or null to use the mixer's own
+function radioClock() {
+  if (!radioSynth || !radio || !radio.isPlaying) return null;
+  const ctx = listener.context, lat = ctx.outputLatency || ctx.baseLatency || 0;   // what you hear now was scheduled lat ago
+  const t = ctx.currentTime - lat - radioStart, d = radio.buffer.duration;
+  return (t % d + d) % d;
+}
+$('radio').onchange = e => e.target.checked ? startRadio() : stopRadio();
+// Restart: the dance goes back to 0 s and a playing radio restarts from its start (the synth loop
+// then drives the dance from 0 again, so the two stay in time)
+function restartDance() {
+  if (sebAction) { sebAction.time = 0; sebMixer.update(0); }
+  if (radio && radio.isPlaying) { stopRadio(); startRadio(); }
+}
+setupRadio();   // at page open: the music is built while the room and Sebastian load
+window.__radioPos = () => radio && radio.getWorldPosition(new THREE.Vector3()).toArray();
+window.__sync = () => ({ dance: sebAction ? sebAction.time : null, audio: radioClock() });   // test hook
+
+// ---------------------------------------------------------------- Shadows (Sebastian only)
+// 1. Contact shadow: soft dark patches on the floor under his pelvis and each foot, fading as the foot lifts.
+// 2. Cast shadow: the game light that lights him most (in game lighting: the CRT desk lamp,
+//    fileroom_vr00_light_point_38, 0.43 away) gets a shadow map. Only Sebastian casts; the room only
+//    receives, so the room looks as before apart from his shadow. A point light renders 6 small maps
+//    of just his mesh per frame.
+const SHADOW = { mapSize: 512, radius: 4, bias: -0.003, normalBias: 0.01, pelvis: 0.42, foot: 0.5 };
+let shadowLight = null, blobs = null;
+const whenReady = fn => window.__ready ? fn() : setTimeout(() => whenReady(fn), 100);   // lights + mode settled
+function blobTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.45, 'rgba(0,0,0,0.6)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+function setupShadows() {
+  const tex = blobTexture();
+  const mk = (w, l) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+      map: tex, color: 0x000000, transparent: true, depthWrite: false, toneMapped: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    m.geometry.rotateX(-Math.PI / 2); m.scale.set(w, 1, l); m.renderOrder = 1; scene.add(m); return m;
+  };
+  blobs = { pelvis: mk(0.34, 0.34), l: mk(0.09, 0.2), r: mk(0.09, 0.2) };
+  // pick the light that lights him most (visible game lights; same falloff as three's point/spot lights)
+  const p = seb.getObjectByName('pelvis').getWorldPosition(new THREE.Vector3()); p.y += 0.15;
+  let best = 0;
+  for (const l of gameLights) {
+    if (!l.visible || !(l.isPointLight || l.isSpotLight)) continue;
+    const d = l.getWorldPosition(new THREE.Vector3()).distanceTo(p);
+    let w = l.intensity / Math.max(d * d, 0.01);
+    if (l.distance > 0) w *= Math.pow(Math.max(0, 1 - Math.pow(d / l.distance, 4)), 2);
+    if (w > best) { best = w; shadowLight = l; }
+  }
+  if (shadowLight) {
+    const sh = shadowLight.shadow;
+    sh.mapSize.set(SHADOW.mapSize, SHADOW.mapSize); sh.radius = SHADOW.radius;
+    sh.bias = SHADOW.bias; sh.normalBias = SHADOW.normalBias;
+    sh.camera.near = 0.03; sh.camera.far = shadowLight.distance > 0 ? shadowLight.distance : 4;
+  }
+  scene.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !Object.values(blobs).includes(o)) o.receiveShadow = true; });
+  seb.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+  applyShadows();
+  window.__shadow = { light: shadowLight ? shadowLight.name || shadowLight.type : null };
+}
+function applyShadows() {
+  const on = $('shadows').checked;
+  if (shadowLight) shadowLight.castShadow = on;
+  if (blobs) for (const b of Object.values(blobs)) b.visible = on && !!seb && seb.visible;
+}
+const _bp = new THREE.Vector3(), _bq = new THREE.Vector3();
+function updateBlobs() {
+  if (!blobs || !blobs.pelvis.visible) return;
+  const floorY = SEB_FLOOR + 0.002;
+  seb.getObjectByName('pelvis').getWorldPosition(_bp);
+  const ph = _bp.y - SEB_FLOOR;                                       // ~0.41 standing, lower when he crouches
+  blobs.pelvis.position.set(_bp.x, floorY, _bp.z);
+  blobs.pelvis.material.opacity = SHADOW.pelvis * THREE.MathUtils.clamp(1.3 - ph * 0.9, 0.5, 1);
+  for (const side of ['l', 'r']) {
+    const f = seb.getObjectByName(side + '_foot').getWorldPosition(_bp);
+    const t = seb.getObjectByName(side + '_toe').getWorldPosition(_bq);
+    const b = blobs[side], h = Math.max(0, Math.min(f.y, t.y) - SEB_FLOOR - 0.02);
+    b.position.set((f.x + t.x) / 2, floorY + 0.0005, (f.z + t.z) / 2);
+    b.rotation.y = Math.atan2(t.x - f.x, t.z - f.z);
+    const k = THREE.MathUtils.clamp(1 - h / 0.12, 0, 1);
+    b.material.opacity = SHADOW.foot * k; b.scale.set(0.09 + h * 0.4, 1, 0.2 + h * 0.4);
+  }
+}
+$('shadows').onchange = applyShadows;
+
+// ---------------------------------------------------------------- load
+const GLB_URL = new URLSearchParams(location.search).get('glb') || './fileroom.glb';
+new GLTFLoader().load(GLB_URL, gltf => {
+  gltf.scene.traverse(o => {
+    if (o.isMesh) {
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      // untextured decal overlays (water leaks, paint splatter, blood pool): blended over the wall/floor in game, but with
+      // no readable texture they may render as solid grey/red sheets over the real surface. They stay visible; the
+      // "Hide known anomalies" toggle (default on) hides them (applyAnomalies).
+      if (ms.every(m => DECAL_RE.test(m.name || ''))) { o.userData.anomaly = 'decal mesh (' + ms.map(m => m.name).join(', ') + '): untextured, may look like a solid sheet'; decalMeshes.push(o); }
+      if (ms.some(m => /glass/i.test(m.name || ''))) glassMeshes.push(o);
+      if (ms.every(m => BULB_RE.test(m.name || ''))) bulbMeshes.push(o);
+      for (const m of ms) if (FOLIAGE_TEX[(m.name || '').split('/').pop()]) foliageMats.add(m);
+      for (const m of ms) {
+        if (m.isMeshStandardMaterial && !stdMaterials.includes(m)) stdMaterials.push(m);
+        m.side = THREE.DoubleSide;
+        // keep GLTFLoader's normalScale (it sets y = -1 because the glb has no TANGENT attribute and three then builds the
+        // tangent frame from screen-space derivatives). The extracted _n.png is OpenGL convention (vt_extract inverts the
+        // source's DirectX green, bug #7), so this y = -1 is the glTF tangent-frame compensation, not a second flip;
+        // resetting it to (1, 1) turned every normal map's bumps upside down
+        if (m.map) m.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      }
+    }
+  });
+  // glass: less mirror-like everywhere. The west window looks out on nothing in the game (black),
+  // so its panes get a dark tint and a matte black panel behind them hides the room modelled outside.
+  gltf.scene.updateMatrixWorld(true);
+  for (const o of glassMeshes) {
+    const box = new THREE.Box3().setFromObject(o);
+    const win = box.max.x < -7.9;                          // game x < -7.9: the west window wall (three x = game x)
+    o.material = o.material.clone();
+    Object.assign(o.material, { roughness: 0.45, metalness: 0, envMapIntensity: 0.25 });
+    if (win) {
+      windowBoxes.push(box.clone());
+      // matte: unlit dark tint, so no light hotspots or reflections on the panes
+      o.material = new THREE.MeshBasicMaterial({ color: 0x0b0d0e, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+      const sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(sz.z + 0.12, sz.y + 0.12),
+                                  new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, side: THREE.DoubleSide }));
+      back.rotation.y = Math.PI / 2; back.position.set(box.min.x - 0.05, c.y, c.z);
+      scene.add(back);
+    }
+  }
+  const fixtureBoxes = [];
+  gltf.scene.traverse(o => { if (o.isMesh && /lamp|light/i.test(o.name + ' ' + (o.parent ? o.parent.name : '')) && !/item_box/i.test(o.name + ' ' + (o.parent ? o.parent.name : '')))
+                               fixtureBoxes.push(new THREE.Box3().setFromObject(o)); });
+  gltf.scene.traverse(o => {
+    if (!o.isLight) return;
+    o.castShadow = false;
+    // GLTFLoader sets distance from the glTF "range" (0 = unlimited for point/spot). Fall back to a finite distance
+    // so a light without range cannot light the whole level; decay stays 2 (physical, candela).
+    if ((o.isPointLight || o.isSpotLight) && !(o.distance > 0 && isFinite(o.distance))) o.distance = 3;
+    // itembox_light: gameplay light for the key lockers (not lit in normal play; showed as a blown-out disc on the ceiling)
+    // (kept visible by default; the "Hide known anomalies" toggle hides it)
+    if (/itembox_light/i.test(o.name)) o.userData.anomaly = 'itembox_light: gameplay light for the key lockers, blown-out disc on the ceiling';
+    // lights hugging the west window (sroomtrstn_light_point_6, from the saveroom-transition set) lit the window frame
+    // from 0.16 units away; in game the window is black. Marked (not removed) when within 0.3 of the window glass
+    { const p = o.getWorldPosition(new THREE.Vector3()); if (windowBoxes.some(b => b.distanceToPoint(p) < 0.3)) o.userData.anomaly = 'within 0.3 of the west window glass (lit the window frame)'; }
+    // downward spots (hanging lamps): the decoded range often ends before the floor, so the cone never lands.
+    // Make the reach at least 1.6x the height above the floor.
+    if (o.isSpotLight) {
+      const wp = o.getWorldPosition(new THREE.Vector3()), tp = o.target.getWorldPosition(new THREE.Vector3());
+      const dir = tp.sub(wp).normalize();
+      if (dir.y < -0.7) {
+        // if a hanging lamp hangs directly below the light (the decoded origin can sit above the ceiling), move the light
+        // into the shade so the cone starts at the bulb
+        const f = fixtureBoxes.find(b => Math.abs((b.min.x + b.max.x) / 2 - wp.x) < 0.2 && Math.abs((b.min.z + b.max.z) / 2 - wp.z) < 0.2
+                                         && b.max.y < wp.y && wp.y - b.min.y < 1.2);
+        if (f) { const dy = (f.min.y + 0.02) - wp.y; o.position.y += dy; o.target.position.y += dy; o.updateMatrixWorld(true); o.target.updateMatrixWorld(true); wp.y += dy; o.userData.movedToFixture = true; }
+        o.distance = Math.max(o.distance, (wp.y - FLOOR) * 1.6);
+      }
+    }
+    o.userData.baseIntensity = o.intensity;
+    gameLights.push(o);
+  });
+  // bulbs glow (unlit, HDR colour so the bloom pass catches them when Bloom is on).
+  // 1) a bulb owns a game light if a switched-on light is within OWN_DIST of it.
+  // 2) a bulb with no light of its own borrows one from an identical lamp model that has one: the donor light is copied
+  //    to the same position relative to the lamp (the fileroom table's desk lamp has no light in the save, its twin by
+  //    the CRT does). Lamps with neither stay unlit (e.g. the locker-room ceiling panels).
+  const OWN_DIST = 0.3, bwp = new THREE.Vector3(), lwp = new THREE.Vector3();
+  const nearestLight = p => { let best = null, bd = OWN_DIST;
+    for (const l of gameLights) { const d = l.getWorldPosition(lwp).distanceTo(p); if (d < bd) { bd = d; best = l; } }
+    return best; };
+  for (const o of bulbMeshes) { new THREE.Box3().setFromObject(o).getCenter(bwp); o.userData.light = nearestLight(bwp); }
+  // Borrowing is only a fallback for a glb that has no KHR lights of its own. With the lights from tew_lights.py every
+  // lamp is judged on the real lights (a borrowed twin sat on top of a genuine light 0.4-0.7 units away), so it is off.
+  const borrowed = [];
+  const canBorrow = gameLights.length === 0;
+  for (const o of bulbMeshes) {
+    if (!canBorrow || o.userData.light) continue;
+    const donor = bulbMeshes.find(d => d !== o && d.userData.light && !d.userData.light.userData.borrowed && d.geometry === o.geometry);
+    if (!donor) continue;
+    const dl = donor.userData.light, nl = dl.clone();
+    const local = dl.getWorldPosition(new THREE.Vector3()).applyMatrix4(donor.matrixWorld.clone().invert());
+    nl.position.copy(local.applyMatrix4(o.matrixWorld)); nl.userData = { baseIntensity: dl.userData.baseIntensity, borrowed: true,
+      decay: dl.userData.decay, falloffExp: dl.userData.falloffExp, lightRadius: dl.userData.lightRadius };
+    if (nl.isSpotLight) { const lt = dl.target.getWorldPosition(new THREE.Vector3()).applyMatrix4(donor.matrixWorld.clone().invert()).applyMatrix4(o.matrixWorld);
+                          nl.target = new THREE.Object3D(); nl.target.position.copy(lt); scene.add(nl.target); }
+    nl.name = dl.name + '_copy'; scene.add(nl); gameLights.push(nl); o.userData.light = nl; borrowed.push(nl.name);
+  }
+  let nBulbs = 0;
+  for (const o of bulbMeshes) {
+    const l = o.userData.light; if (!l) continue;
+    const c = new THREE.Color(1.0, 0.94, 0.82).lerp(l.color, 0.3).multiplyScalar(4);
+    o.material = new THREE.MeshBasicMaterial({ color: c, fog: false }); o.userData.bulbFor = l.name; o.userData.bulbBase = c.clone(); nBulbs++;
+  }
+  // emissive standard materials (CRT screen, lit panels, unowned lamp bulbs): remember the exported intensity for the Glow slider
+  for (const m of stdMaterials) if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0 && !emissiveMats.includes(m)) { m.userData.emissiveBase = m.emissiveIntensity; emissiveMats.push(m); }
+  applyGlow();
+  window.__bulbs = { candidates: bulbMeshes.length, lit: nBulbs, borrowed, borrowing: canBorrow, list: bulbMeshes.map(o => (o.parent ? o.parent.name : o.name) + ':' + (o.userData.bulbFor || '-')) };
+  for (const m of foliageMats) {
+    new THREE.TextureLoader().load(FOLIAGE_TEX[m.name.split('/').pop()], t => {
+      t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      m.map = t; m.color.set(0xffffff); m.alphaTest = 0.5; m.transparent = false; m.side = THREE.DoubleSide; m.needsUpdate = true;
+    });
+  }
+  scene.add(gltf.scene);
+  applyAnomalies();
+  ellipse.patch(gltf.scene);
+  mapLights.collect();
+  loadSebastian();
+  renderPass = new RenderPass(scene, camera);
+  composer.addPass(renderPass); composer.addPass(bloomPass); composer.addPass(new OutputPass());
+  $('loading').classList.add('hide');
+  // -noellipse = start with ellipsoid light falloff off
+  // #at-300 (game lights, cubemap env) / #at-300-lamps / #at-300-both / add -hemi for the hemisphere fill, -e0.8 = env intensity, -x1.3 = exposure
+  // -b0.2 = bloom strength, -w1 = glow, -s0.35 = fan shadow strength (all real values, clamped to the slider range); #shot-3 = camera bookmark 3; tokens combine, e.g. #shot-5-x1.4
+  const hm = /^#(at|shot)-(\d+)((?:-[a-z]*[0-9.]*)*)$/.exec(location.hash);
+  const tok = hm ? hm[3].split('-').filter(Boolean) : [];
+  if (tok.includes('hemi')) envMode = 'hemi';
+  applyMode(tok.find(t => /^(game|lamps|both)$/.test(t)) || 'game', true);
+  applyViewDefaults();
+  for (const t of tok) {
+    // tokens carry real values (not slider positions); values outside a slider's range are clamped
+    if (/^e[0-9.]+$/.test(t)) { setSl('envint', +t.slice(1)); applyEnv(); }
+    if (/^x[0-9.]+$/.test(t)) { setSl('exposure', +t.slice(1)); applyExposure(); }
+    if (/^a[0-9.]+$/.test(t)) { setSl('ambient', +t.slice(1)); applyAmbient(); }
+    if (/^g[0-9.]+$/.test(t)) { setSl('gain', +t.slice(1)); applyGain(); }
+    if (/^b[0-9.]+$/.test(t)) { setSl('bloomk', +t.slice(1)); applyBloomK(); }
+    if (/^t[0-9.]+$/.test(t)) { setSl('bloomth', +t.slice(1)); applyBloomK(); }
+    if (/^w[0-9.]+$/.test(t)) { setSl('glow', +t.slice(1)); applyGlow(); }
+    if (/^s[0-9.]+$/.test(t)) { $('fanshk').value = Math.min(1, +t.slice(1)); applyFanShK(); }
+    if (t === 'noellipse') { $('ellipse').checked = false; ellipse.setEnabled(false); }
+    if (t === 'noseb') { $('seb').checked = false; if (seb) seb.visible = false; }
+    if (t === 'nodance') { $('dance').checked = false; sebDance(false); }
+    if (t === 'noradio') { $('radio').checked = false; stopRadio(); }
+    if (t === 'noshadow') { $('shadows').checked = false; applyShadows(); }
+    if (t === 'travel') { SEB.clip = 'dance'; sebDance($('dance').checked); }
+  }
+  $('lighting').value = mode;
+  const m = hm && hm[1] === 'at' ? hm : null;
+  if (m) { u = Math.min(1, +m[2] / 1000); playing = false; $('play').textContent = 'Play'; $('scrub').value = Math.round(u * 1000); }
+  snapLook();
+  if (hm && hm[1] === 'shot') gotoShot(+hm[2]);
+  // debug: #cam=x,y,z,tx,ty,tz,fov (game local units)
+  const cm = /^#cam=([-0-9.,]+)/.exec(location.hash);
+  if (cm) { const v = cm[1].replace(/,+$/, '').split(',').map(Number); SHOTS[0] = { p:v.slice(0,3), t:v.slice(3,6), fov:v[6] || 50, label:'debug' }; gotoShot(0); }
+  window.__ready = true;
+  window.__anomalies = gameLights.filter(l => l.userData.anomaly).map(l => ({ kind: 'light', name: l.name, why: l.userData.anomaly }))
+    .concat(decalMeshes.map(o => ({ kind: 'decal mesh', name: (o.parent ? o.parent.name + '/' : '') + o.name, why: o.userData.anomaly })));
+  { const n = window.__anomalies.length, txt = window.__anomalies.map(a => a.name + ' (' + a.why + ')').join('; ');
+    console.info('[anomalies] "Hide known anomalies" is %s: %d exported item(s) (lights + decal meshes) are hidden while it is on: %s', hideAnomalies ? 'on' : 'off', n, txt || '-');
+    $('anomLabel').title = 'On (default) hides ' + n + ' item(s) (lights and decal meshes): ' + (txt || 'none') + '. Off: everything exported is shown'; }
+  fans.collect();
+  fans.setSpin($('fans').checked); applyFanShK(); fans.setShadows($('fanshadows').checked);
+  window.__fanDiag = fans.diag;
+  window.__moved = gameLights.filter(l => l.userData.movedToFixture).map(l => l.name);
+  window.__dbg = { SHOTS, gotoShot, applyViewDefaults, applyMode, $, applyEnv, applyExposure, applyGain, bloomPass, VIEW, scene, camera, renderer, composer, THREE, draw };
+  window.__mapLights = mapLights; window.__fans = fans;
+  $('ellipse').checked = ellipse.info.enabled;
+  window.__ellipse = { ctl: ellipse, get info() { return ellipse.info; }, lights: () => ellipse.summary(), reach: n => ellipse.reach(n), decayMix: k => ellipse.setDecayMix(k) };
+  window.__snap = (w, h, type, quality) => {
+    renderer.setSize(w, h, false);
+    composer.setSize(w, h);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    draw();
+    return renderer.domElement.toDataURL(type || 'image/png', quality === undefined ? 0.92 : quality);
+  };
+  window.__bench = (n) => {
+    n = Math.max(1, Math.min(200, n | 0 || 30));
+    const gl = renderer.getContext();
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) draw();
+    gl.finish();
+    const ms = (performance.now() - t0) / n;
+    return { frames: n, ms_per_frame: ms, fps: 1000 / ms };
+  };
+}, e => {
+  if (e.total) document.querySelector('#bar i').style.width = (100 * e.loaded / e.total) + '%';
+}, err => {
+  const el = $('err'); el.style.display = 'block';
+  el.textContent = location.protocol === 'file:'
+    ? 'Browsers block loading fileroom.glb from a file:// page. Run serve.bat (or "python -m http.server 8010" in this folder) and open http://localhost:8010.'
+    : 'Could not load fileroom.glb: ' + (err && err.message || err);
+});
+
+// ---------------------------------------------------------------- loop
+const clock = new THREE.Clock();
+const fwd = new THREE.Vector3(), side = new THREE.Vector3();
+// No frame-rate cap: one render per display refresh. Animation, the tour and the dance use the time since the last frame.
+let lastLightRefresh = 0;
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (sebAction) {
+    const rt = radioClock();
+    if (rt !== null) { sebAction.time = rt; sebMixer.update(0); }   // locked to the music
+    else if (seb.visible) sebMixer.update(dt);
+  }
+  updateBlobs();
+  fans.update(dt);
+  if (!freeFly) {
+    if (playing && !holdTour) {
+      u += dt * SPEED * $('speed').value / LEN;
+      if (u >= 1) { u = 0; snapLook(); }   // loop: cut back to the start; the dance and music carry on
+      $('scrub').value = Math.round(u * 1000);
+    }
+    const p = curve.getPointAt(u);
+    camera.position.lerp(p, 1 - Math.exp(-dt * 10));
+    lookTarget.copy(desiredLook(p, u));
+    lookV.lerp(lookTarget, 1 - Math.exp(-dt * 2.2));    // damped heading: smooth turn-arounds
+    camera.lookAt(lookV);
+  } else {
+    const v = (keys.ShiftLeft || keys.ShiftRight ? 3 : 1.1) * dt;
+    camera.getWorldDirection(fwd); side.crossVectors(fwd, camera.up).normalize();
+    if (keys.KeyW || keys.ArrowUp) camera.position.addScaledVector(fwd, v);
+    if (keys.KeyS || keys.ArrowDown) camera.position.addScaledVector(fwd, -v);
+    if (keys.KeyD || keys.ArrowRight) camera.position.addScaledVector(side, v);
+    if (keys.KeyA || keys.ArrowLeft) camera.position.addScaledVector(side, -v);
+    if (keys.KeyE) camera.position.y += v;
+    if (keys.KeyQ) camera.position.y -= v;
+  }
+  if (now - lastLightRefresh > 500) { mapLights.refresh(); lastLightRefresh = now; }
+  draw();
+});
+</script>
+</body>
+</html>

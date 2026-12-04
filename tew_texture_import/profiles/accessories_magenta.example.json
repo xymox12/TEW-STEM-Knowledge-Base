@@ -1,0 +1,29 @@
+{
+  "name": "accessories_magenta_2026-11-22",
+  "description": "Magenta metal test (Inner_Recesses only): solid (255,0,255) over the full metal mask, including the ring and the em1300/np00xx pixels that the default mask excludes (test-only include_other_characters). Leather keeps the previous tint; common carries the clothes + damage C tiles. Misleading for other characters in Inner_Recesses: only the metal record is changed and only this chapter is installed.",
+  "chapters": ["common", "Inner_Recesses"],
+  "include_other_characters": true,
+  "include_damage_belt": false,
+  "clothes_damage_c": true,
+  "clothes_tiles": "${WORK}/vt_real/tiles",
+  "damage_tiles": "${WORK}/damage/b7/tiles_C",
+  "allow_overlap": false,
+  "overlap_pages": [],
+  "qp": 100,
+  "backup": {
+    "common": "full",
+    "default": "delta"
+  },
+  "edits": [
+    {
+      "material": "pl0000_tools_c_ng",
+      "source": "${WORK}/accessories/export/pl0000_tools_c_ng_tint.png",
+      "accessories": ["boots", "belt", "holster", "straps", "pouches", "vest_buttons"]
+    },
+    {
+      "material": "pl0000_tools_metal_c_ng",
+      "source": "${WORK}/accessories/export/pl0000_tools_metal_c_ng_magenta.png",
+      "accessories": ["fittings", "belt_buckle", "holster_ring"]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "raincoat_real_2026-11-23",
+  "description": "Combined real art for the long coat outfit: the user's dry (segment 0) and wet (segment 4) coat art, and the user's painted pl0020 clothes sheet (upscaled, buttons inpainted, 8 px edge dilation, footwear kept stock) on the waistcoat/trousers. Chapters: common (coat + clothes B7 + damage C + accessories leather), an_emergency_call and modelviewer (user clothes), Inner_Recesses (accessories metal only). The head stays stock.",
+  "chapters": ["common", "an_emergency_call", "modelviewer", "Inner_Recesses"],
+  "include_other_characters": false,
+  "include_damage_belt": false,
+  "clothes_damage_c": true,
+  "clothes_tiles": "${WORK}/vt_real/tiles",
+  "damage_tiles": "${WORK}/damage/b7/tiles_C",
+  "allow_overlap": false,
+  "overlap_pages": [],
+  "qp": 100,
+  "backup": {
+    "common": "full",
+    "default": "delta"
+  },
+  "edits": [
+    {
+      "material": "pl0000_tools_c_ng",
+      "source": "${WORK}/accessories/export/pl0000_tools_c_ng.png",
+      "accessories": ["boots", "belt", "holster", "straps", "pouches", "vest_buttons"]
+    },
+    {
+      "material": "pl0000_tools_metal_c_ng",
+      "source_dir": "${WORK}/accessories/export/pl0000_tools_metal_c_ng_chapters",
+      "accessories": ["fittings", "belt_buckle", "holster_ring"],
+      "chapters": ["Inner_Recesses"]
+    },
+    {
+      "material": "pl0020_coat_c_ng",
+      "source": "${WORK}/raincoat/user_art/pl0020_coat_charcoal_teal_RGBA.png",
+      "second_source": "${WORK}/raincoat/user_art/pl0020_coat_charcoal_teal_second_colour_RGB.png",
+      "categories": ["coat_body", "coat_sym", "coat_front", "coat_buttons"]
+    },
+    {
+      "material": "pl0020_clothes_c_ng",
+      "source": "${WORK}/raincoat/export/clothes_user/pl0020_clothes_user_composite.png",
+      "mask": "${WORK}/raincoat/export/clothes_user/user_mask.png",
+      "categories": ["clothes_user"],
+      "chapters": ["an_emergency_call", "modelviewer"],
+      "promote_constant": true
+    }
+  ]
+}

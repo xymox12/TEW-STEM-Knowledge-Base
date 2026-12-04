@@ -1,0 +1,29 @@
+{
+  "name": "accessories_real_2026-11-22",
+  "description": "Real-art profile for the exported accessory sheets. The sources are the unedited rect exports (export_accessories.py); edit those PNGs and rerun build/install. Chapters: common + Inner_Recesses (ch5). pl0003 (Sebastian's gore sheet) is in the mask allow-list, so the holster ring is included; em1300 and np00xx_01xx stay excluded. Composite is the default; overlap_pages is empty because no neighbour own-art delta exceeds 32.",
+  "chapters": ["common", "Inner_Recesses"],
+  "include_other_characters": false,
+  "include_damage_belt": false,
+  "clothes_damage_c": true,
+  "clothes_tiles": "${WORK}/vt_real/tiles",
+  "damage_tiles": "${WORK}/damage/b7/tiles_C",
+  "allow_overlap": false,
+  "overlap_pages": [],
+  "qp": 100,
+  "backup": {
+    "common": "full",
+    "default": "delta"
+  },
+  "edits": [
+    {
+      "material": "pl0000_tools_c_ng",
+      "source": "${WORK}/accessories/export/pl0000_tools_c_ng.png",
+      "accessories": ["boots", "belt", "holster", "straps", "pouches", "vest_buttons"]
+    },
+    {
+      "material": "pl0000_tools_metal_c_ng",
+      "source_dir": "${WORK}/accessories/export/pl0000_tools_metal_c_ng_chapters",
+      "accessories": ["fittings", "belt_buckle", "holster_ring"]
+    }
+  ]
+}

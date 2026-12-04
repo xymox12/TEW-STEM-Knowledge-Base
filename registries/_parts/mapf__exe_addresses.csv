@@ -1,0 +1,41 @@
+address,kind,name_or_role,meaning,evidence,source
+0x0008689C,RVA function,per-resource loader (inflateInit2_ -15),raw deflate decompress of a package payload,static; build assumed Epic (not stated in source),docs/resource_format.md 2
+0x0008685E,RVA function,loader memset of z_stream (0x58 bytes),setup before inflateInit2_,static; build assumed Epic,docs/resource_format.md 2
+0x0008B508,RVA function,BGL_DecompressThread,"async wrapper around the decompress object, 256 MB scratch",static; build assumed Epic,docs/resource_format.md 2
+0x0008B4C0,RVA function,thread creation for BGL_DecompressThread,thread start site,static; build assumed Epic,docs/resource_format.md 2
+0x00087F80,RVA function,"package loader for .streamed (dirOffset, dirSize)",reads magic and directory of .streamed files,static; build assumed Epic,docs/resource_format.md 7
+0x005908DE-0x00591867,RVA range,hkBinaryTagfileReader::load,Havok tagfile reader for world collision,static; build assumed Epic,docs/resource_format.md 4
+0x00590BA0,RVA function,tagfile object framing,"tag, class index, bitmap, values",static; build assumed Epic,docs/resource_format.md 8.2
+0x01E53140,RVA data,HK_TAG_STRING_LIST,"1,753 string pointers; tagfile refs not direct",static; build assumed Epic,docs/resource_format.md 4
+0x1402204B0,VA function,"probe writer (LPP magic, batches, probes)",writes LPP\x04 file,static; build assumed Epic,docs/probe_format.md 1
+0x140221820,VA function,per-probe writer,flag 1 writes 4 coefficients per channel (L2 dropped),static; build assumed Epic,docs/probe_format.md 1
+0x140243EC0,VA function,probe volume builder,abs(basis) * half gives world AABB,static; build assumed Epic,docs/probe_format.md 1
+0x1420A43C0,VA data (file offset 0x20A29C0),idLight saved member table,reflection entries of 0x40 bytes; defines saved idLight fields,static; build assumed Epic,docs/light_format.md
+0x1F7E240,file offset,idEntity member table,base entity members,static; build assumed Epic,docs/light_format.md
+0x2023980,file offset,idLight::idSoundInfo member table,sound info of idLight,static; build assumed Epic,docs/light_format.md
+0x2022DC0,file offset,idLight::wsMegaShadowOpts_t,mega shadow options of idLight,static; build assumed Epic,docs/light_format.md
+0x1FAEA00,file offset,vlsLightRenderParms_t,VLS light parms,static; build assumed Epic,docs/light_format.md
+0x1F1DC90,file offset,lightType_t enum,"LIGHT_POINT=0, LIGHT_SPOT=1, LIGHT_PARALLEL=2",static; build assumed Epic,docs/light_format.md
+0x1EB5920,file offset,idEnvArea class record,"super idLight, instance size 0x5F0",static; build assumed Epic,docs/envarea_format.md
+0x200AD80,file offset,idEnvironment members,"isLoadActivate @992, envEffectsDecl @1000",static; build assumed Epic,docs/envarea_format.md
+0x1FDE280,file offset,idDeclEnv,"decl structure, 208 bytes",static; build assumed Epic,docs/envarea_format.md
+0x140D47ED0,VA function,"idLib::Printf(level, ...)",returns at level 0,static; build assumed Epic,Command_console/layer_logging.md
+0x140D47F00,VA function,RegisterPrintListener,one caller: idConsoleLocal::Init,static; build assumed Epic,Command_console/layer_logging.md
+0x140065C6D,VA call site,idConsoleLocal::Init registration,only registration of a print listener,static; build assumed Epic,Command_console/layer_logging.md
+0x140039CF0,VA function,idLogFileWriter constructor,"installs vtable, zeroes enabled byte",static; build assumed Epic,Command_console/layer_logging.md
+0x141552188,VA data,idLogFileWriter vtable,sanity check value,static; build assumed Epic,Command_console/layer_logging.md
+0x140974ADF,VA call site,layer activated print,format '%d: layer '%s' activated',static; build assumed Epic,Command_console/layer_logging.md
+0x14097612C,VA call site,layer deactivated print,format '%d: layer '%s' deactivated',static; build assumed Epic,Command_console/layer_logging.md
+0x140C7AEE5,VA call site,changing layers print,format '%d: '%s' changing layers:',static; build assumed Epic,Command_console/layer_logging.md
+0x1408CDE30,VA function,teleportCam handler,needs 5 argument tokens; silent no-op if player check fails,static; build assumed Epic,Command_console/nextmap.md
+0x140916030,VA function,local player getter,null unless [localClient+0x57] & 0x40,static; build assumed Epic,Command_console/nextmap.md
+0x1409B4BF0,VA function,physics SetOrigin / SetAxis helper,"raw set, no trace or ground snap",static; build assumed Epic,Command_console/nextmap.md
+0x09C9D2A8,RVA data,console listener list head,ew_layer_log writes writer here,static; build assumed Epic (tool written against it),Command_console/layer_logging.md
+0x02258C68,RVA data,idLogFileWriter (idCommonLocal+8),owned writer object; singleton at +0x2258C60,static; build assumed Epic,Command_console/layer_logging.md
+0x02258C70,RVA data,writer next pointer,patched to old list head,static; build assumed Epic,Command_console/layer_logging.md
+0x02258C78,RVA data,writer enabled byte,set to 1,static; build assumed Epic,Command_console/layer_logging.md
+0x02258C7C,RVA data,writer threshold,set to 1,static; build assumed Epic,Command_console/layer_logging.md
+0x09C5BD18,RVA data,g_debugLayers cvar value (+0x28),set to 1 to enable layer prints,static; build assumed Epic,Command_console/layer_logging.md
+0x09C9EE40,RVA data,production global,writing 4 unlocks set but destabilises,static; build assumed Epic,Command_console/layer_logging.md
+0x0226BF78,RVA data,logFile cvar value,2 = write and flush,static; build assumed Epic,Command_console/layer_logging.md
+0x0226BFF8,RVA data,logFile_SystemRunning cvar value,set to 1,static; build assumed Epic,Command_console/layer_logging.md
