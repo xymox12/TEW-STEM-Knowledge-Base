@@ -1,21 +1,299 @@
-# TEW Knowledge Base
+# TEW STEM
 
-Canonical working copy: `<Command_console>` (confirmed by the user 2026-11-17; the copy under `<live install>` is an early snapshot, see CON-17). Placeholders such as `<Command_console>` and `<stock install>` are defined in [paths.md](paths.md), "About the paths in this KB".
+**Notes and tools for *The Evil Within* (2014, PC). You can export its levels and characters to glTF, and put edited textures back into the game.**
 
-Topic-organised record of what we know about The Evil Within (Epic, idTech5 "Tango" engine)
-and our tools for exporting maps/characters and re-importing textures.
+*TEW* is short for *The Evil Within*. *STEM* (Shader, Topology and Environment Modding) is the name of the modding toolkit in `tew_texture_import`.
 
-Working code lives in `<Command_console>` (repos
-`tew_map_export`, `tew_character_export`, `tew_texture_import`). This folder holds the
-*knowledge*; the repos keep only how-to-run / regeneration docs.
+This repository holds two things side by side:
 
-**Read [DISCLAIMER.md](DISCLAIMER.md) first** (unofficial; no game content; back up your install). Then start with `STATUS.md`. Index of every file: see bottom of this file. Locations are written as placeholders (`<stock install>`, `<live install>`, `<Command_console>`, `<KB>`, `<rebuild_test>`), never as absolute paths: [paths.md](paths.md), "About the paths in this KB".
+- **A knowledge base (KB).** The Markdown folders at the top level record what we have worked out about the game's engine (idTech5, "Tango"). That covers file formats, how the engine loads and draws things, exe addresses, console commands, and experiments, including the ones that failed.
+- **Three Python tools** built on that knowledge:
 
-## Layout
+| Tool | What it does | Writes to your game install? |
+|---|---|---|
+| [`tew_map_export`](tew_map_export/README.md) | Exports any of the 15 story chapters as a textured, instanced glTF scene with lights, plus a browser fly-through | No, read only |
+| [`tew_character_export`](tew_character_export/README.md) | Exports any of the 209 character ids (Sebastian, enemies, NPCs) as a textured `.glb` and a skinned `.glb`, plus a pose viewer | No, read only |
+| [`tew_texture_import`](tew_texture_import/docs/stem.md) | **STEM** (Shader, Topology and Environment Modding): paint a new look for Sebastian and install it in the game | **Yes**, with backups and an uninstall command |
+
+> **Maintenance status: not actively maintained. Please fork it.** This repository is shared so that anyone who is interested can fork it, build on it and take it further. I'm not actively maintaining it and may not reply to issues or pull requests. I may still update it now and then if something catches my interest. Everything is MIT-licensed, and the knowledge base is written so that others can pick up where it stops: [STATUS.md](STATUS.md) lists the next steps and [registries/open_items.csv](registries/open_items.csv) lists the open questions.
+
+This is an unofficial project and it contains no game files. Everything the tools write comes from your own copy of the game.
+
+> **Read [DISCLAIMER.md](DISCLAIMER.md) before you run anything.** In short: back up your install and your Saved Games folder. Everything was built and tested on the Epic build listed below.
+
+---
+
+## Contents
+
+1. [What you need](#what-you-need)
+2. [Quickstart](#quickstart)
+3. [Code examples](#code-examples)
+4. [Finding your way around](#finding-your-way-around)
+5. [Key ideas in two minutes](#key-ideas-in-two-minutes)
+6. [Paths, placeholders and environment variables](#paths-placeholders-and-environment-variables)
+7. [Status and limits](#status-and-limits)
+8. [Contributing to the knowledge base](#contributing-to-the-knowledge-base)
+9. [Licence](#licence)
+
+---
+
+## What you need
+
+- **Windows.** The commands below are for PowerShell.
+- **Python 3.9 or newer** for the exporters. For the texture importer (STEM), use Python 3.13: its pinned package versions were tested on it.
+- **The Epic Games Store version of the game.** Only one build is supported:
+  `EvilWithin.exe`, 39,395,328 bytes, SHA-256 starting `6310988039db58fc`. To check yours:
+
+  ```powershell
+  (Get-FileHash "C:\path\to\The Evil Within\EvilWithin.exe").Hash   # should start 6310988039DB58FC
+  ```
+
+  The texture decoder runs the game's own code at fixed addresses, so it only works on this build. On any other build the exporters still write geometry and materials but skip textures, and the texture importer should not be used.
+
+  **Steam version:** much of this should carry over, but it has not been tested. The game data (packages, decls, meshes, `.bimage` files, virtual-texture atlases) is most likely the same, so most of the knowledge base and the parsing code should apply as they are. The parts tied to the exe will need work: the emulated texture decoder, the exe addresses in [registries/exe_addresses.csv](registries/exe_addresses.csv), the in-memory hooks and the build check. They would need the Steam `EvilWithin.exe` analysed and its hash added. This would be a good first project for a fork.
+- **Disk space.** One chapter with half-resolution textures takes about 1–2 GB. All 15 chapters take about 17 GB and roughly an hour on the first run. All 209 characters take about 12 GB.
+- **Something to view glTF files in.** Blender, any glTF viewer, or the browser viewers included here.
+
+**Keep two copies of the game if you plan to mod.** The exporters must read an **unmodified** install: if you have installed texture mods, they will appear in your exports. The texture importer writes to the install you play. In these docs the two are called `<stock install>` and `<live install>` ([details](#paths-placeholders-and-environment-variables)).
+
+---
+
+## Quickstart
+
+Run everything from the repository root in PowerShell, in one window: later steps reuse `$G` from step 1. Outputs go to `dump\` in the repository root, which git ignores.
+
+> **If something won't start:** if `python` isn't found, use `py` (the Windows Python launcher) instead. If PowerShell refuses to run `env.ps1` or `stem`, allow scripts for the current window with `Set-ExecutionPolicy -Scope Process Bypass`.
+
+### 1. Get the code and set up Python (once)
+
+Clone or fork this repository anywhere, for example `git clone <repo-url> TEW_STEM`, then `cd TEW_STEM`. It does not need to be inside the game folder.
+
+The two exporters use the same packages (numpy, pillow, unicorn, pefile, capstone), so they can share one virtual environment:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r tew_map_export\requirements.txt
+
+# Point the next steps at your unmodified game folder (the one that contains EvilWithin.exe)
+$G = "C:\path\to\The Evil Within"
+```
+
+### 2. Export a chapter
+
+```powershell
+# List the 14 chapter packages (15 chapters: 4 and 5 share one) and their export status
+.venv\Scripts\python tew_map_export\scripts\export_chapter.py --game $G --list
+
+# Export chapter 6, "Losing Grip on Ourselves"
+.venv\Scripts\python tew_map_export\scripts\export_chapter.py --game $G --chapter 6
+```
+
+The result is in `dump\chapters\losing_grip_on_ourselves\`:
+
+| File | What it is |
+|---|---|
+| `gltf\losing_grip_on_ourselves.glb` | The chapter scene. Textures are linked from `..\textures\`, so keep the folders together |
+| `report.md` | Readable summary: placements, materials, lights, warnings |
+| `manifest.json`, `logs\` | What each step read and wrote. A second run skips finished steps and takes about two seconds |
+
+Useful options: `--textures off|half|full` (default `half`), `--split-by-layer` (puts alternate map states in their own nodes so they can be toggled), and `--all --skip-uptodate` (every chapter). Every option and step is described in [tew_map_export/README.md](tew_map_export/README.md), section 3a.
+
+Prefer a window? The [export GUI](#4-or-use-the-export-gui) does the same for chapters and characters.
+
+### 3. Export a character
+
+```powershell
+$env:TEW_GAME_ROOT = $G                                                # see the note below
+.venv\Scripts\python tew_character_export\config.py                     # checks the paths; any problem is printed as PROBLEM
+.venv\Scripts\python tew_character_export\scripts\export_character.py --list
+.venv\Scripts\python tew_character_export\scripts\export_character.py --character pl0000    # Sebastian
+```
+
+The result is in `dump\characters\pl0000\out\`: `pl0000.glb` (textured) and `pl0000_rigged.glb` (skinned, with a named armature), plus `report.md` one folder up. Other ids to try: `em1100`, `em8400 --attachments` (the Keeper, with the items he carries), and `np00xx --all-assemblies`.
+
+Set `TEW_GAME_ROOT` because `config.py` otherwise assumes the repository sits inside the game folder and looks one level up. The character exporter also imports the map exporter's modules from `tew_map_export\scripts`, so keep both folders where they are.
+
+### 4. Or use the export GUI
+
+If you would rather not use the command line, both exporters have a desktop front end:
+
+```powershell
+$env:TEW_GAME_ROOT = $G                                   # used by the Characters tab
+.venv\Scripts\python tew_map_export\scripts\export_gui.py
+```
+
+It uses only Python's standard library (Tkinter) and a dark theme. It runs the same `export_chapter.py` and `export_character.py` commands as above, so the cache, status and output are identical to the command line. It never writes into the game folder. It remembers your last folders and options (`dump\chapters\_gui.json`, `dump\characters\_gui.json`).
+
+**At the top:** a game-folder picker with **Browse…**, **Refresh** and **Re-scan packages**, and a build badge. A green badge means the build is known. An orange badge ("unknown build — textures unavailable") means textures are switched off, but geometry and materials still export.
+
+**Chapters tab**
+- A table of every chapter showing its package, title and status (`not exported`, `up to date`, `outdated …`, `incomplete`, `failed`), plus the last run's placements, unresolved models, heuristic materials and warnings. Ctrl-click selects several chapters; double-click shows the last result.
+- Options: textures Off/Half/Full, split by layer, fly-through web glb, collision OBJ, force rebuild and output folder.
+- **Estimate disk use**, which compares the estimate with the free space on the output drive and asks before a run that won't fit.
+- **Export selected** with a `[n/9] step` progress bar and a live log, and **Cancel after current step**, which finishes the current step and leaves everything else usable.
+- **Open output folder**, **Open report.md** and **Open in fly-through**. The fly-through button starts a local web server on `127.0.0.1` and opens the chapter in `chapter.html` (orbit, pan, top view, lights and wireframe toggles). It only works for output folders inside this repository.
+
+**Characters tab**
+
+![The export GUI's Characters tab: the character table with filters, the details and preview panes, export options, and the last result and log below](tew_character_export/docs/images/character_tab.png)
+
+- A table of all 209 ids with search, family, spawned-only and chapter filters. Click a column heading to sort.
+- A details pane listing meshes, variants, LODs, materials, assemblies, attachments, helpers, the last export, a disk estimate, and a preview of the latest contact sheet.
+- Options: an assembly picker, attachments, variants, LODs, textures, rigged and force.
+- **Export selected**, **Cancel**, **Open folder**, **Report** and **Viewer**. The viewer is the pose viewer with orbit, presets, turntable, skeleton toggle and joint sliders.
+- **Export all…** runs the filtered list as a resumable batch. It shows the id count, disk estimate and time estimate before it starts.
+
+| Picking an assembly (the chapter 6 Haunted) | A finished batch (`am0` filter) |
+|---|---|
+| ![Assembly picker set to np00xx__0053_0150_0250](tew_character_export/docs/images/character_haunted_assembly.png) | ![Characters tab after a batch export, three ids up to date](tew_character_export/docs/images/character_batch.png) |
+
+The Chapters tab has the same layout: the chapter table on the left, options and action buttons on the right, and the last result and log below. There is no screenshot of it yet.
+
+More detail: [tew_map_export/docs/export_gui.md](tew_map_export/docs/export_gui.md) and [tew_character_export/docs/character_gui.md](tew_character_export/docs/character_gui.md).
+
+### 5. Look at the results
+
+- **Blender:** File → Import → glTF 2.0, then switch the viewport to Material Preview (Z). Chapter scenes use `EXT_mesh_gpu_instancing` for vegetation. If your importer does not support it, export with `--no-instancing`.
+- **Browser:** the GUI's **Open in fly-through** (Chapters tab) and **Viewer** (Characters tab) buttons start a local web server and open the page for you. To serve a page by hand, see [tew_map_export/flythrough/README.md](tew_map_export/flythrough/README.md). Browsers will not load a `.glb` from a `file://` page.
+
+### 6. Modding textures with STEM (writes to the game)
+
+> **Before this step, make a full copy of your install and back up `%USERPROFILE%\Saved Games\TangoGameworks\`.** STEM keeps its own backups and has an uninstall command, but a full copy is the only sure way back ([DISCLAIMER.md](DISCLAIMER.md)).
+
+STEM runs from the `tew_texture_import` folder and has its own environment, because its `stem` command expects `tew_texture_import\.venv`. Use a recent Python (3.13 was tested), because its pinned packages need one:
+
+```powershell
+cd tew_texture_import
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+Copy-Item env.example.ps1 env.local.ps1     # edit it: TEW_GAME_ROOT (stock), TEW_LIVE_GAME (the one you play), TEW_WORK
+. .\env.ps1                                 # loads env.local.ps1 and the venv
+.venv\Scripts\python scripts\make_placeholders.py   # plain checker images where artwork is missing (fresh clone)
+.\stem doctor                               # checks Python, packages, game build and paths
+
+.\stem templates                            # clothes, hair, beard and boots sheets, decoded from your stock install
+.\stem new my_look                          # copies the template to local\stem\looks\my_look\
+#   paint over the PNG sheets in local\stem\looks\my_look\
+.\stem check my_look
+.\stem build my_look                        # about 9 minutes; reads the stock atlas
+.\stem test my_look                         # fast test route for chapter 5
+#   start the game, then at the main menu run:  .\stem loose_mode
+#   load chapter 5 and look at Sebastian
+.\stem uninstall                            # puts everything STEM touched back to stock
+```
+
+What works today: `stem test` has been confirmed in game for clothes, hair and beard (2026-11-30). `stem ship` (the permanent install) and `stem uninstall` have not been confirmed on a real install. Boots and face are test-only, so they cannot be shipped yet. The full command table and current status are in [tew_texture_import/docs/stem.md](tew_texture_import/docs/stem.md). The older [tew_texture_import/README.md](tew_texture_import/README.md) documents the individual scripts and the research stages that led to STEM.
+
+---
+
+## Code examples
+
+The exporter scripts are also small libraries. The modules in `tew_map_export\scripts` import each other by name, so put that folder on `sys.path` first, as the examples do. Run the examples from the repository root with the environment from step 1 (`.venv\Scripts\python my_script.py`), and change `C:\path\to\The Evil Within` to your game folder.
+
+### List and extract package resources (command line)
+
+Game data lives in `.tangoresource` packages under `base\`. `tango_extract.py` lists them and extracts their contents:
+
+```powershell
+# every resource whose name contains "pl0010_hair"
+.venv\Scripts\python tew_map_export\scripts\tango_extract.py list "$G\base\inner_recesses.tangoresource" pl0010_hair
+
+# extract them (decompressed) into a folder
+.venv\Scripts\python tew_map_export\scripts\tango_extract.py extract "$G\base\inner_recesses.tangoresource" dump\extract pl0010_hair
+```
+
+### Decode a texture to PNG (Python)
+
+Character and foliage textures are stand-alone `.bimage` resources (BC1, BC3, R8 or RGBA8). This example reads Sebastian's hair texture from a package and saves the top mip level as a PNG:
+
+```python
+import sys, tempfile
+from pathlib import Path
+sys.path.insert(0, r"tew_map_export\scripts")
+
+from PIL import Image
+import bimage
+from tango_extract import Package
+
+GAME = Path(r"C:\path\to\The Evil Within")
+pkg = Package(GAME / "base" / "inner_recesses.tangoresource")
+
+# entries are (name_index, offset, compressed_size, size); name_of() gives the resource path
+want = "generated/textures/characters/pl/pl0010/model/texture/pl0010_hair_c_ng.bimage"
+index = next(i for i, e in enumerate(pkg.entries) if pkg.name_of(e[0]) == want)
+data = pkg.payload(index)                     # decompressed bytes
+
+# bimage.parse() reads from a file, so write the payload out first
+tmp = Path(tempfile.gettempdir()) / "pl0010_hair_c_ng.bimage"
+tmp.write_bytes(data)
+header, raw = bimage.parse(str(tmp))
+mip0 = header["records"][0]                   # largest mip; w, h and codec are in the record
+rgba = bimage.decode_record(raw, mip0)        # numpy array (h, w, 4), uint8
+Image.fromarray(rgba).save("pl0010_hair_c_ng.png")
+```
+
+Level and character clothing textures are not `.bimage` files. They are **virtual textures**: rectangles in a very large atlas, decoded by `vt_extract.py` ([key ideas](#key-ideas-in-two-minutes)). The exporters handle that for you.
+
+### Read a chapter's placed entities (Python)
+
+Each chapter package ships its full entity table: every placed object with its class, transform, model and layers.
+
+```python
+import sys
+from collections import Counter
+sys.path.insert(0, r"tew_map_export\scripts")
+import pkg_entities
+
+rows, stats = pkg_entities.decode_package(
+    r"C:\path\to\The Evil Within\base\losing_grip_on_ourselves.tangoresource")
+print(len(rows), "entities")                  # 12,479 for chapter 6
+for cls, n in Counter(r["class"] for r in rows).most_common(5):
+    print(f"{n:6}  {cls}")
+
+first = rows[0]
+print(first["name"], first["origin_local"], first["layers"])
+```
+
+The row fields (`name`, `class`, `entity_def`, `models`, `layers`, `origin_render`, `origin_local`, `axis`) and the transform convention (rows: `world = Mᵀ·v + origin`) are documented in [formats/entitysource.md](formats/entitysource.md).
+
+### Check an exported file
+
+```powershell
+# map glbs: structure, accessors, normals, materials, lights
+.venv\Scripts\python tew_map_export\scripts\validate_glb.py dump\chapters\losing_grip_on_ourselves\gltf\losing_grip_on_ourselves.glb
+
+# character glbs (including skins and weights)
+.venv\Scripts\python tew_character_export\scripts\validate_character_glb.py dump\characters\pl0000\out\pl0000_rigged.glb
+```
+
+For more, each tool's README walks through every script it uses step by step.
+
+---
+
+## Finding your way around
+
+| I want to… | Start with |
+|---|---|
+| See what works, what is open and what comes next | [STATUS.md](STATUS.md) |
+| Learn the vocabulary (decl, VT, page, IBM, B7…) | [GLOSSARY.md](GLOSSARY.md) |
+| Understand a file format | [formats/](formats/): packages, `.bimage`, meshes, the character rig, material decls, entity tables, lights, probes, saves, virtual textures |
+| Understand how the running game behaves | [engine/](engine/): resource loading, loose files, the console, layers, render programs |
+| Understand how our tools work inside | [pipelines/](pipelines/): map and character export, texture import, viewers |
+| Know why something was decided, and by whom | [DECISIONS.md](DECISIONS.md) |
+| Look up a console command, cvar, exe address, open issue or fixed bug | [registries/](registries/) (CSV files) |
+| See what was tried, including what failed | [experiments/](experiments/) |
+| Rebuild an exporter from the KB alone | [prompts/README.md](prompts/README.md) and `pipelines/*_rebuild.md` |
+| Trace a fact back to where it was found | [history/README.md](history/README.md) |
+| Find any file | [INDEX.md](INDEX.md) |
+
+### Layout
+
 | Folder | Holds |
 |---|---|
 | `STATUS.md` | one page: what works, what's open, next step |
 | `DECISIONS.md` | policies and choices, with date and who decided |
+| `GLOSSARY.md` | terms used across the KB, with the file that defines each |
+| `INDEX.md` | one line for every file in the KB |
 | `paths.md` | install, sandbox, saves, config, cache, registry, backups |
 | `formats/` | one file per file format: field tables + evidence |
 | `engine/` | how the game behaves at runtime (resource loading, console, layers…) |
@@ -25,8 +303,66 @@ Working code lives in `<Command_console>` (repos
 | `reference_code/` | source copies (cp -p) of the code-only pieces the rebuild needs: VT page emulator and character viewer. See its README. |
 | `prompts/` | ready-to-use agent prompts for KB-only rebuilds of each exporter function, with shared builder and comparer briefs; start at prompts/README.md |
 | `history/` | verbatim copies of checkpoints, agent prompts and superseded notes. Never edited. What each kind of file is: [history/README.md](history/README.md). |
+| `tew_map_export/`, `tew_character_export/`, `tew_texture_import/` | the three tools; each has its own README (how to run) and `docs/` (working notes) |
 
-## Conventions
+The KB holds the **knowledge**: formats, evidence and decisions. Each tool's README and `docs/` hold the **how to run**. When the two disagree, the KB topic file is current.
+
+---
+
+## Key ideas in two minutes
+
+- **Packages.** Nearly all game data sits in `base\*.tangoresource` packages: a name pool, an entry table, and payloads that are stored as-is or deflate-compressed. One package per chapter plus shared ones such as `common`. → [formats/tangoresource.md](formats/tangoresource.md)
+- **Decls.** Materials, entity definitions and model definitions are short text files ("decls") inside the packages, for example `generated/decls/material/<name>.decl`. → [formats/decl_material.md](formats/decl_material.md)
+- **Meshes.** Static level meshes are LMB (`.bmodel`). Characters and animated props are MD6 (`.bmd6model`), which carries a skeleton and skin weights. → [formats/models.md](formats/models.md), [formats/character_rig.md](formats/character_rig.md)
+- **Two kinds of texture.** Some textures are plain `.bimage` files (hair, foliage, cubemaps). Most level and clothing textures are **virtual textures**: a `.vmtr` index maps each material to a rectangle in a huge atlas stored as 128×128-pixel pages in `virtualtextures\*.pages`. → [formats/bimage.md](formats/bimage.md), [formats/virtual_textures.md](formats/virtual_textures.md)
+- **The page decoder is emulated, not rewritten.** The pages use a custom codec. Instead of reimplementing it, `tew_page_emu.py` loads `EvilWithin.exe` into the Unicorn CPU emulator and calls the game's own decoder function. The game is never launched, but this is why only one exe build works.
+- **Units and axes.** 128 engine "render units" make one glTF unit. The game is Z-up and glTF is Y-up: `(x, y, z) → (x, z, −y)`. UVs are not flipped.
+- **Getting textures back in.** The working route (called **B7**) keeps the material virtual, re-encodes its pages and repacks the atlas. Hair and beard replace `.bimage` payloads in the packages. A memory-only hook (`loose_mode.py`) lets loose files override packaged ones for quick tests. → [pipelines/texture_import.md](pipelines/texture_import.md), [engine/loose_files_v2.md](engine/loose_files_v2.md)
+- **Evidence tags.** Facts in the KB are tagged by how they are known: `[static]` from the exe, `[data]` checked across files, `[in-game]` seen in the running game, `[assumption]` unverified. Treat `[assumption]` as a guess.
+
+---
+
+## Paths, placeholders and environment variables
+
+The docs never use real folder names. Substitute your own:
+
+| Placeholder | Meaning |
+|---|---|
+| `<stock install>` | an **unmodified** install of the supported build. Every export reads from here |
+| `<live install>` | the install you play and install mods into. Never export from it |
+| `<Command_console>` | the folder that holds the three tools and their `dump\` work folder. **In this repository, that is the repository root** |
+| `<KB>` | the knowledge base. **Also the repository root here** |
+| `<dump>` | `<Command_console>\dump`, the default output folder (git-ignored) |
+| `<rebuild_test>` | a scratch folder for the rebuild prompts |
+
+How each tool finds things:
+
+| Tool | Game (read) | Output / work folder | Notes |
+|---|---|---|---|
+| map export | `--game` | `--out` (default `dump\chapters\`) | |
+| character export | `TEW_GAME_ROOT` | `TEW_WORK` or `--out` (default `dump\characters\`) | `TEW_MAP_SCRIPTS` if the map tool is elsewhere; check with `python tew_character_export\config.py` |
+| texture import (STEM) | `TEW_GAME_ROOT` (stock, read only) | `TEW_WORK` (backups and install records; don't change it while a mod is installed) | `TEW_LIVE_GAME` is the install it writes to; `TEW_SANDBOX` is optional. Set them in `env.local.ps1` |
+
+Where the game keeps saves, config, its log and its file cache, and which of them every install shares: [paths.md](paths.md).
+
+---
+
+## Status and limits
+
+As of early December 2026 (details and dates in [STATUS.md](STATUS.md)):
+
+- **Map export:** all 14 chapter packages (15 chapters) export and validate with 0 errors: 78,729 placed meshes, 10,980 vegetation instances and 5,798 lights.
+- **Character export:** 209 ids and 1,157 meshes, with textured and skinned glbs and damage variants. The rig is forward kinematics only: animations are not imported, and skin has no subsurface scattering.
+- **Texture import:** proven in game for Sebastian's clothes, damage clothes, face, raincoat, accessories, hair and beard. The STEM workflow wraps these routes, and its test route is confirmed in game.
+- **Rebuildability:** every exporter function has been rebuilt from the KB alone by a separate agent and matched the real tools (11 prompts, all passing). The texture-import and GUI prompts are written but have not been run yet.
+- **Open questions** are tracked in [registries/open_items.csv](registries/open_items.csv). The high-priority ones are summarised in STATUS.md.
+
+---
+
+## Contributing to the knowledge base
+
+The KB follows these conventions. Other files refer to them by number ("README convention 2"), so keep the numbering.
+
 1. **One home per fact.** Other files link to it rather than restating it.
 2. **Evidence tag** on every non-obvious fact: `[static]` (from exe/disassembly), `[data]`
    (checked across shipped files), `[in-game]` (observed in the running game),
@@ -41,158 +377,15 @@ Working code lives in `<Command_console>` (repos
    and drop the raw checkpoint into `history/`.
 8. **Release work is tracked in the "TEW release TODO" sheet** (https://claude.ai/artifact/DyqzmWrsYXGhz6vq9Z2BV8, claude.ai, private to the owner): one row per task, ticked with its date and evidence. After a session, tick or add its rows there as well; `registries/open_items.csv` stays the full record of findings (added 2026-11-24).
 
-## Index
+Also:
 
-Every file in the KB. `history/claude_project/` is indexed by its own [INDEX.md](history/claude_project/INDEX.md) only.
+- **Never edit `history/`.** It is the verbatim record. Corrections go in the topic files ([history/README.md](history/README.md)).
+- **Never commit game-derived files** (textures, meshes, packages, glbs, renders). `.gitignore` blocks the common ones, and everything can be regenerated from a user's own install. The one exception is screenshots of the tools' own windows in `tew_*/docs/images/`.
+- Convention 8 is about the original author's private tracker. In a fork, track work in your own way, and keep `registries/open_items.csv` up to date.
+- When you add a file, add a line for it in [INDEX.md](INDEX.md).
 
-### Root
-- [GLOSSARY.md](GLOSSARY.md): terms used across the KB, with the file that defines each.
-- [STATUS.md](STATUS.md): one-page status (2026-11-30, trimmed): what works, rebuild readiness (all 11 prompts pass), release state, open questions by area, next steps, locations. The long-form status before the trim is [history/status_2026-11-30.md](history/status_2026-11-30.md).
-- [DECISIONS.md](DECISIONS.md): dated policies and decisions, with who decided and why.
-- [paths.md](paths.md): installs, sandbox, saves, config, log, file cache, registry and backups; texture-import work folders, logs and backups (s.4a).
-- [README.md](README.md): this file, layout, conventions and index.
-- [LICENSE](LICENSE): MIT, "The TEW Knowledge authors" (2026-11-30, user); the same file is in the three code repos.
-- [DISCLAIMER.md](DISCLAIMER.md): unofficial project, no game content, back up your install and saves, no warranty, paths not included.
-- `.gitattributes` (no line-ending conversion: files are stored byte for byte) and `.gitignore` (Python caches) (2026-11-30).
+---
 
-### reference_code/
-- [reference_code/README.md](reference_code/README.md): `vt_extract.py` and `tew_page_emu.py` (VT page decode by emulation), `character_viewer_index.html` (character pose viewer); origin path, commit, dependent step.
+## Licence
 
-### engine/
-- [console.md](engine/console.md): command dispatch, cvar set gate, and what productionMode 3 means for the console.
-  Public reference for the command and CVar lists: [The-Evil-Within-Console-Commands-and-CVars](https://github.com/xymox12/The-Evil-Within-Console-Commands-and-CVars). The KB links to it instead of copying the tables.
-- [layers_state.md](engine/layers_state.md): layers, map state, hide controllers, variant entities and layer logging.
-- [resource_loading.md](engine/resource_loading.md): resource open path and why a loose file cannot replace a packaged decl; background batch loading, abort flag, materialmap path, and the `usevirtualmapping 0` hang (s.8-s.9).
-- [loose_files_v2.md](engine/loose_files_v2.md): why the loose-first gate patch alone failed (the loose attempt returns package data), the direct loose opener and its runtime gate, and the loose_mode.py hook - **working in game since 2026-11-26 (v3): a loose file under `base\generated\...` wins over the package while the memory hook is enabled (TEX-T56)**.
-- [renderprogs.md](engine/renderprogs.md): render-program metadata (`.shaderbin2`), the 11 renderparm tables, why texture slots are **not** taken from DXBC reflection, and the per-slot decl-key binding model; includes the table dumper and the corrected recipe for replaced shaders (2026-11-28); s.5b has the in-game PASS (tweed via `_outputseparatespecular`, TEX-T57).
-
-### formats/
-- [bimage.md](formats/bimage.md): `.bimage` texture header, mip records, codec rules and loader rejections.
-- [character_rig.md](formats/character_rig.md): character mesh (`.bmd6model`) joints, weights, stored parent arrays and rig status.
-- [decl_material.md](formats/decl_material.md): brace-delimited material decls, texture slots, placeholders and decal skips.
-- [entitysource.md](formats/entitysource.md): chapter entity table, transforms, class and spawn arguments, route status.
-- [lights.md](formats/lights.md): `idLight` records, KHR light export, falloff and hidden or skipped lights.
-- [models.md](formats/models.md): LMB static meshes and MD6 animated props, layout, footer and topology.
-- [probes_envareas.md](formats/probes_envareas.md): `LPP` light-probe blobs and envarea or environment decls.
-- [save_zwei.md](formats/save_zwei.md): save-slot entity snapshot (`.zwei`), deflate and record layout.
-- [tangoresource.md](formats/tangoresource.md): package container, directory entries, name pool, payload compression and loader; entry order and insert-at-position payload replacement (s.9).
-- [virtual_textures.md](formats/virtual_textures.md): VT rect index (`.vmtr`), atlas pages (`.pages`), page record layout and repack rules (s.2.4-2.5), page decoder slots, second albedo (segment 4, slot 3) and the coat wet blend (s.2.5a), diffuse segment codec (s.4a).
-
-### pipelines/
-- [map_export.md](pipelines/map_export.md): chapter glb export, entry point, flags, status, totals and gaps.
-- [map_export_rebuild.md](pipelines/map_export_rebuild.md): build guide to rebuild the map exporter, in dependency order, with pitfalls, module map and acceptance numbers.
-- [character_export.md](pipelines/character_export.md): character export, commands, outputs, rules, fixes and open items.
-- [character_export_rebuild.md](pipelines/character_export_rebuild.md): build guide to rebuild the character exporter, in dependency order, with acceptance numbers.
-- [texture_import.md](pipelines/texture_import.md): texture re-import: the working atlas pipeline (B7, s.0), ~~the de-virtualising strategy (re-test pending)~~ → the working atlas pipeline (B7, s.0; accessories, raincoat, C6 combined profile s.0b-0f), the closed de-virtualising route (s.1) (2026-11-24, review), built assets, install state, tests and decisions.
-- [material_route_strategies.md](pipelines/material_route_strategies.md): diagram and table comparing the material modding routes, a snapshot of 2026-12-04.
-- [viewers.md](pipelines/viewers.md): fly-through `index.html` and `chapter.html`, controls, serving and behaviour rules.
-- [live_tools.md](pipelines/live_tools.md): proxy hook and live tools, parked overlay and minimap, superseded routes.
-
-### registries/ (CSV, merged)
-- [bugs_fixed.csv](registries/bugs_fixed.csv): ~~68~~ → ~~75~~ → ~~80~~ → ~~83~~ → ~~84~~ → 85 bugs fixed across map, character and texture tools, with commit and source (deduplicated 2026-11-17; recounted 2026-11-20; CHR-B24/B25 and TEX-BUG-07 to -09 added 2026-11-24, review; CHR-B26/B27 and MAPF-OI-50 added 2026-11-24, release fixes; TEX-BUG-10 (leg rope is pl0006's, merged from `_parts` TEX-BUG-03, whose id collided) added 2026-11-30; CHR-B28 (pl0000 rigged without `hierarchy_stored.json`, CHR-O45) added 2026-12-04). Ids from `_parts/*__bugs_fixed.csv` that are not rows here are merged duplicates, listed as "also: <id>" in the source column.
-- [open_items.csv](registries/open_items.csv): ~~145 rows (29 high, 96 med, 20 low; 7 closed; recounted 2026-11-18)~~ → ~~157 rows (30 high, 102 med, 25 low; 14 closed; recounted 2026-11-20)~~ → ~~171 rows (31 high, 113 med, 27 low; 25 with a status beginning "closed"; recounted 2026-11-22; TEX-OI-33 to TEX-OI-38 added)~~ → ~~172 rows (31 high, 113 med, 28 low; 26 with a status beginning "closed"; recounted 2026-11-22; TEX-OI-33 to TEX-OI-38 and TEX-OI-39 added, TEX-OI-28 closed)~~ → ~~193 rows (34 high, 126 med, 33 low; 52 with a status beginning "closed"; recounted 2026-11-24, see STATUS.md; 2026-11-24, review)~~ → ~~196 rows (35 high, 128 med, 33 low; 52 closed; CHR-O29/O30 and MAPF-OI-50 added 2026-11-24 from the release build test)~~ ~~→ 208 rows (35 high, 132 med, 41 low; 54 closed; MAPF-OI-51 to 55 and CHR-O31 to 37 added and VER-02, MAPF-OI-24 closed on 2026-11-25 from the cold-read resolutions)~~ ~~→ 215 rows (35 high, 132 med, 48 low; 54 closed; MAPF-OI-56, 57 and CHR-O38 to 42 added from the second cold read, 2026-11-25b)~~ ~~→ 217 rows (35 high, 132 med, 50 low; 54 closed; MAPF-OI-58/59 added from the map_01 package-reader rebuild test, 2026-11-25)~~ ~~→ 218 rows (35 high, 133 med, 50 low; 54 closed; MAPF-OI-60 added from the builder review, 2026-11-25)~~ ~~→ 222 rows (36 high, 134 med, 52 low; 54 closed; CON-20 to 22 added from the loose-files v2 work and MAPF-OI-61 from the map_04 rebuild comparison, recounted 2026-11-26)~~ → 223 rows (36 high, 135 med, 52 low; 55 closed; CON-23 added and CON-21 closed, recounted 2026-11-26) ~~→ 224 rows (36 high, 136 med, 52 low; 55 closed; TEX-OI-52 added 2026-11-28 from the shader-binding RE, recounted 2026-11-28)~~ ~~→ 226 rows (36 high, 136 med, 54 low; 55 closed; TEX-OI-53 added from the 2026-11-28 shader-swap session and CHR-O43 from the char_01_reader rebuild comparison; recounted 2026-11-29)~~ ~~→ 226 rows (36 high, 136 med, 54 low; 56 closed; CHR-O31 closed 2026-11-29 from the char_02 `pl0000` slot-order comparison)~~ → 226 rows (36 high, 136 med, 54 low; 57 closed; CHR-O40 closed 2026-11-29b from the char_02 rebuild comparison; no rows added)~~ ~~→ 227 rows (36 high, 136 med, 55 low; 58 closed; CHR-O25 closed and CHR-O44 added from the char_03_textures_set rebuild comparison, 2026-11-29)~~ ~~→ 227 rows (36 high, 136 med, 55 low; 61 closed; CHR-O29, CHR-O30 and MAPF-OI-50 closed 2026-11-30 when `release-fixes` and `release-docs` were merged into `main`)~~ ~~→ 228 rows (36 high, 137 med, 55 low; 61 closed; CHR-O45 added 2026-11-30 from the repo README review)~~ → 230 rows (36 high, 138 med, 56 low; 61 closed; TEX-OI-54/55 added 2026-12-01 from the shoes draw-list work) with area, status, next step and priority. Note: IDs TEX-OI-18 to TEX-OI-22 in `_parts/tex__open_items.csv` (2026-11-21 VT report) are a different numbering from the merged rows with the same IDs; the merged equivalents are TEX-OI-24 (mtrCheck), -33 (r_skipVmtrs), -35 (`+0x120`), -38 (order/staleness).
-- [exe_addresses.csv](registries/exe_addresses.csv): ~~147~~ → ~~228~~ → ~~253~~ → 278 EvilWithin.exe addresses with role, evidence and build note (81 added 2026-11-20: VT load and feedback, background loader, abort flag, materialmap, page decoder and diffuse codec tables; 25 added 2026-11-22 from the 2026-11-21 VT decl-route and 2026-11-22 off-atlas reports: .vmtr parser/binder, VT bind branches, r_skipVmtrs, class-3 page source; 25 added 2026-11-22 from the player mesh-kit trigger report: idPlayer Damage/Killed/death chooser, kit setters, event handlers, God).
-- [console_commands.csv](registries/console_commands.csv): 494 console commands with handler address, gate and test status.
-- [cvars.csv](registries/cvars.csv): 3,326 cvars with defaults, flags, settable path and evidence (2026-11-30, release: the five developer email addresses that ship as cvar defaults (`Jira_assignee`, `Jira_TEST_assignee`, `main_email_to_recieve_these_crashes`, `hansoft_email`, `Jira_sync_with_jira_email`) are replaced by `<email redacted>`; the cvars are inert, so no finding depends on the values).
-- `_parts/`: per-agent source rows before merge, left untouched: `chr__bugs_fixed`, `chr__open_items`, `con__console_commands`, `con__cvars`, `con__exe_addresses`, `con__open_items`, `mapf__bugs_fixed`, `mapf__exe_addresses`, `mapf__open_items`, `mapp__bugs_fixed`, `mapp__open_items`, `misc__open_items`, `tex__bugs_fixed`, `tex__exe_addresses`, `tex__open_items` (all `.csv`).
-- `_parts/tex__bimage_f21_mismatch.csv`: codec scan output, 3,657 R8 textures in 521 names decoded as BC3 across the 14 packages (MAPF-OI-46). Scan output, not a merge source.
-
-### experiments/
-- [console_sessions.md](experiments/console_sessions.md): console and Cheat Engine sessions, what ran and what did not.
-- [early_investigations.md](experiments/early_investigations.md): four investigations from 2026-11-06 to 11-11; superseded parts are marked.
-- [texture_import_tests.md](experiments/texture_import_tests.md): texture import offline and in-game tests, PASS, FAIL and BLOCKED, with negative results; the 2026-11-19 register (B1-B8f hangs, B7 tinted PASS, ~~B7 real pending~~ → B7 real PASS (TEX-T32) (2026-11-24, review)) in s.2b. 2026-11-22: TEX-T44 (decl route closed, static), TEX-T45 (damage variant C PASS in game); 2026-11-22..24: TEX-T46-T48 accessories, T49/T50 raincoat, T51-T55 head stage, C6, `--stack`, real accessories (all PASS in game; the damage-rect row is TEX-T40b, renumbered from TEX-T40, 2026-11-24 review).
-- [shoes_isolation_2026-12-01.md](experiments/shoes_isolation_2026-12-01.md): Sebastian's boots as their own surface: the MD6 material table is a draw list, the four boot draws can be repointed to a new decl, and a per-material shader route on the unused plain `_onlyvmtrs` program isolates them from the belt/holster and the other characters; masks and template seed; not tested in game (TEX-OI-54/55).
-
-### prompts/
-- [prompts/README.md](prompts/README.md): index and how to run the prompt library (builder and comparer roles, dependency order, last results).
-- [prompts/_builder_brief.md](prompts/_builder_brief.md): shared rules for a KB-only builder (what to read, stock install, BUILD_LOG, final report).
-- [prompts/_comparer_brief.md](prompts/_comparer_brief.md): shared rules for the comparer (reference run with the real tool, comparison, gap closing).
-- [prompts/review_00_cold_read.md](prompts/review_00_cold_read.md): cold read of a rebuild guide, no code.
-- [prompts/map_01_package_reader.md](prompts/map_01_package_reader.md): map package reader (container, directory, name pool, decompression).
-- [prompts/map_02_placements.md](prompts/map_02_placements.md): decl parser, entitysource parser, model resolver, placement filter.
-- [prompts/map_03_meshes_and_glb.md](prompts/map_03_meshes_and_glb.md): LMB and MD6 readers, vegetation instancing, glb writer.
-- [prompts/map_04_lights.md](prompts/map_04_lights.md): light decode and glTF lights.
-- [prompts/map_05_materials_textures.md](prompts/map_05_materials_textures.md): `.bimage` decode, VT rects, PBR mapping, emission.
-- [prompts/map_06_full_exporter.md](prompts/map_06_full_exporter.md): map exporter end to end (chapter 9).
-- [prompts/char_01_reader.md](prompts/char_01_reader.md): character reader, stored skeleton, bind pose, helper joints, bare skinned glb.
-- [prompts/char_02_sebastian_full.md](prompts/char_02_sebastian_full.md): character exporter end to end for Sebastian (`pl0000`).
-- [prompts/char_03_textures_set.md](prompts/char_03_textures_set.md): character textures and materials, five-id set (7 variants).
-- [prompts/tex_01_bimage_and_packages.md](prompts/tex_01_bimage_and_packages.md): `.bimage` writer and package payload replacement (hair and beard route); not run yet (2026-12-04).
-- [prompts/tex_02_vt_tiles.md](prompts/tex_02_vt_tiles.md): VT diffuse segment encoder and B7 tiles (clothes and damage rects); not run yet.
-- [prompts/tex_03_atlas_repack_install.md](prompts/tex_03_atlas_repack_install.md): atlas repack, verify, install and uninstall on a throwaway game root; not run yet.
-- [prompts/tex_04_profile_installer.md](prompts/tex_04_profile_installer.md): profile installer for `common` and a chapter atlas (`accessories_real`); not run yet.
-- [prompts/gui_01_export_gui.md](prompts/gui_01_export_gui.md): export GUI behaviour (commands, settings, cancel, estimates, viewer URLs); not run yet.
-
-### history/ (verbatim, never edited)
-- [history/README.md](history/README.md): what the agent prompts, checkpoints, findings, rebuild-test and cold-read notes are, and the never-edited rule.
-- [status_2026-11-30.md](history/status_2026-11-30.md): STATUS.md verbatim as it stood on 2026-11-30 before the one-page trim (per-test results, texture-import history, superseded next steps and the old top-10 table).
-- [claude_project/INDEX.md](history/claude_project/INDEX.md): index of the copied claude.ai project documents; includes the two 2026-11-19 checkpoints (`texture_import_decl_patch_checkpoint1_2026-11-19.md`, `texture_import_b7_success_2026-11-19.md`), saved 2026-11-20. Note: these were retyped by an agent from the project, not byte-copied; the originals stay in the claude.ai project "Character and Map" if wording matters.
-- `repo_docs_2026-11-17/`: byte-exact snapshot (cp -p) of all 79 repo and root `.md` docs taken before any docs were moved or stubbed. 2026-11-30 (release): the nine `root/` files that were byte-identical to their `tew_map_export/docs/` copies were removed (envarea_format, light_format, material_notes, md6mesh_format, pages_decoder_api, pages_decoder_ghidra_plan, pages_format, pages_re_names, probe_format; the `tew_map_export/docs/` copies are kept), and `root/cvars.md` has five developer email defaults redacted.
-- `repo_docs_2026-11-19/tew_texture_import/docs/`: byte-exact copies (cp -p) of six texture-import reports of 2026-11-19: `test_register.md` (baseline and B1-B8f, B7 tinted), `diag_abort.md` (loader abort flag and materialmap static analysis), `b7_encoder_e1.md`, `b7_encoder_e2.md`, `b7_encoder_e3.md` (diffuse segment encoder stages), `b7_real.md` (real tiles, sandbox verification, install cleanup).
-- [early_command_console_2026-11-05/](history/early_command_console_2026-11-05/): byte-exact copies (cp -p) of ~~five~~ → four files from the early `<live install>\Command_console` (2026-11-05; its `cvars.md`, byte-identical to `repo_docs_2026-11-17/root/cvars.md`, was removed 2026-11-30 as a duplicate holding developer emails). Early copy in the live install, superseded by `<Command_console>`; kept for unique wording. Files: console_cmds.md, ~~cvars.md~~, ew_layer_log.py, layer_logging.md, nextmap.md.
-- [vt_decl_route_2026-11-21.md](history/vt_decl_route_2026-11-21.md): static VT decl-route report (`.vmtr` rect wins, `(w,h,x,y)/245760`, `material+0x120` preload-only, `mtrCheck` never read); parts of its Task 4 text are corrected in the topic files (the no-record branch).
-- [release_build_test_2026-11-24.md](history/release_build_test_2026-11-24.md): fresh map ch8 and `pl0000` exports from the stock install for the release: ch8 byte-identical, Sebastian content-identical (PNG encoding only), `--textures full` broken on `main`, fixed on `damage-export` except in a reused work folder (CHR-O29/O30, MAPF-OI-50).
-- [chr_o45_fallback_2026-12-04.md](history/chr_o45_fallback_2026-12-04.md): CHR-O45 fixed: `pl0000` rigged export falls back to the stored parent arrays and vertex-count roles when `rig/hierarchy_stored.json` is missing (`3908bbd`); byte-identical rigged glb with and without the file.
-- [smoke_test_2026-11-30.md](history/smoke_test_2026-11-30.md): release smoke test on the merged branches: 14 chapters and six characters exported fresh from the stock install, all validate and match the existing exports (PASS).
-- [release_fixes_2026-11-24.md](history/release_fixes_2026-11-24.md): the three release blockers fixed on ~~unmerged~~ branches (`release-fixes` @ `29c0672`, `release-docs` @ `67dbea9`; both merged into `main` 2026-11-30): mode-keyed caches and VT PNG overwrite, textured-material validation, stock-install README examples; T1-T7 results. [data, git]
-- [offatlas_2026-11-22.md](history/offatlas_2026-11-22.md): off-atlas route report, static steps 0-1 (cp -p of `dump/texture_import/offatlas_2026-11-22/report.md`): decl route closed, `r_skipVmtrs`, shader sampler census, proposed edits and new exe addresses.
-- [meshkit_trigger_2026-11-22.md](history/meshkit_trigger_2026-11-22.md): static report on when the player mesh kits (`bodydamage`, `headdamage`, `dismembered`, `armless_lr`) are set: death-only, single caller chain, no live route (cp -p of `dump/texture_import/damage/meshkit_trigger_2026-11-22/report.md`).
-- [raincoat_2026-11-23.md](history/raincoat_2026-11-23.md): raw checkpoint for the long-coat outfit: coat wet/dry (segment 4, slot 3), user-painted clothes sheet, raincoat C3 combined profile, backup sizes and the first grey-head work.
-- ~~`raincoat_2026-11-23_drafts/`: scratch rows and sections (`_tmp_*`)~~ → deleted 2026-11-30 (release): six `_tmp_*` drafts already distilled into `texture_import_tests.md`, `pipelines/texture_import.md` and `formats/virtual_textures.md`, with superseded wording.
-- [head_stage_2026-11-24.md](history/head_stage_2026-11-24.md): grey-head C4 stage (decision, mask, hair/beard payloads, build and self-test, install order); its pl0011 "no separate edit" is corrected in the next file.
-- [pl0011_face_record_2026-11-24.md](history/pl0011_face_record_2026-11-24.md): pl0011 face record and the C5 `full_real` profile: why C4 showed no face change.
-- [full_real_c6_2026-11-24.md](history/full_real_c6_2026-11-24.md): C6 `full_real` install record: the user-painted face on both outfits, installed and PASS in game 2026-11-24.
-- [renderprog_binding_2026-11-28.md](history/renderprog_binding_2026-11-28.md): raw checkpoint of the 2026-11-28 static RE of render-program texture binding: `.shaderbin2` parm tables, table-8 dumps for the clothes programs, addresses, negative results; deliverable `claude/shader_binding_finding.md (not in this repo)`.
-- [shader_swap_tweed_2026-11-28.md](history/shader_swap_tweed_2026-11-28.md): raw checkpoint of the 2026-11-28 in-game shader-swap session: SSS/albedo probes, colour probes that found the `_outputseparatespecular` variant, the working per-clothes tweed recipe (TEX-T57) and the dev loop scripts in `shader_swap (not in this repo)`.
-- [notes/verification_report.md](history/notes/verification_report.md): independent check of the KB (66 facts spot-checked, links, coverage) and the fixes applied.
-- [notes/AGENT_BRIEF.md](history/notes/AGENT_BRIEF.md): common brief for KB distillation agents.
-- [notes/repo_docs_classification.md](history/notes/repo_docs_classification.md): classification of the 338 `.md` files under Command_console (keep, move to KB, retire).
-- [notes/root_scripts_inventory.md](history/notes/root_scripts_inventory.md): inventory of the 102 root files in Command_console with keep or retire notes.
-- [notes/rebuild_gaps_map.md](history/notes/rebuild_gaps_map.md): gap audit for the map exporter rebuild guide (63 gaps, status per gap, new findings N01-N04).
-- [notes/rebuild_gaps_character.md](history/notes/rebuild_gaps_character.md): gap audit for the character exporter rebuild guide.
-- [notes/repo_docs_migration_2026-11-17.md](history/notes/repo_docs_migration_2026-11-17.md): log of the repo docs moved into the KB (2026-11-17).
-- [notes/cold_read_test_2026-11-17.md](history/notes/cold_read_test_2026-11-17.md): cold read of the two rebuild guides, KB only (blockers, guesses, contradictions).
-- [notes/cold_read_resolution_2026-11-17.md](history/notes/cold_read_resolution_2026-11-17.md): what happened to each cold-read item, with the file and section that now answers it.
-- [notes/rebuild_test_pkg_reader_2026-11-17.md](history/notes/rebuild_test_pkg_reader_2026-11-17.md): rebuild of the package reader from the KB alone, comparison with the canonical code (29 of 29 packages match), gaps filled.
-- [notes/rebuild_test_entitysource_2026-11-17.md](history/notes/rebuild_test_entitysource_2026-11-17.md): entity placements rebuilt from the KB alone (14 packages), record-level comparison with the existing pipeline (stage A and glTF stage B), verdict not a pass, gaps filled.
-- [notes/rebuild_test_character_reader_2026-11-17.md](history/notes/rebuild_test_character_reader_2026-11-17.md): character reader rebuilt from the KB alone, compared field by field with the existing exporter (4 characters, numbers equal, differences representation-only); gaps and where filled.
-- [notes/rebuild_test_glb_writer_2026-11-17.md](history/notes/rebuild_test_glb_writer_2026-11-17.md): KB-only chapter 8 glb writer (2,619 nodes, 783 primitives) compared with the exporter; structure matches, materials compared separately.
-- [notes/rebuild_test_lights_2026-11-17.md](history/notes/rebuild_test_lights_2026-11-17.md): KB-only map lights for 14 packages (5,798 vs 5,758); the +40 is the `_dmg` rule (MAPF-OI-48).
-- [notes/rebuild_test_textures_2026-11-17.md](history/notes/rebuild_test_textures_2026-11-17.md): KB-only chapter 8 materials and textures (1,219 of 1,241 PNG match) and a `.bimage` codec scan of 14 packages (MAPF-OI-46).
-- [notes/rebuild_test_e2e_map_ch9_2026-11-18.md](history/notes/rebuild_test_e2e_map_ch9_2026-11-18.md): E2E map chapter 9, KB-only cold build, pass 1: FAIL on six groups; gaps listed as E-OI-1 to E-OI-10.
-- [notes/rebuild_test_e2e_map_ch9_pass2_2026-11-18.md](history/notes/rebuild_test_e2e_map_ch9_pass2_2026-11-18.md): E2E map chapter 9, pass 2: FAIL on normal slots and metadata; corrections made in the KB.
-- [notes/rebuild_test_e2e_map_ch9_pass3_2026-11-18.md](history/notes/rebuild_test_e2e_map_ch9_pass3_2026-11-18.md): E2E map chapter 9, pass 3: counts, matrices, meshes, images and lights pass; 12 light-extras keys and 1 material note remain.
-- [notes/rebuild_test_e2e_char_pl0000_2026-11-18.md](history/notes/rebuild_test_e2e_char_pl0000_2026-11-18.md): E2E character pl0000 (Sebastian), pass 1: geometry and skins pass; materials and images fail; gaps filled.
-- [notes/rebuild_test_e2e_char_pl0000_pass2_2026-11-18.md](history/notes/rebuild_test_e2e_char_pl0000_pass2_2026-11-18.md): E2E character pl0000, pass 2: image and helper-metadata failures; hair and lash two-map rule documented.
-- [notes/rebuild_test_e2e_char_pl0000_pass3_2026-11-18.md](history/notes/rebuild_test_e2e_char_pl0000_pass3_2026-11-18.md): E2E character pl0000, pass 3: images pass at 51.5 dB or better; extras and texture table fail; BC1 and BC3 palette rounding documented.
-- [notes/rebuild_test_e2e_char_pl0000_pass4_2026-11-18.md](history/notes/rebuild_test_e2e_char_pl0000_pass4_2026-11-18.md): E2E character pl0000, pass 4: all but nine normal slots pass; normal truncation rule documented.
-- [notes/rebuild_test_e2e_char_set_2026-11-18.md](history/notes/rebuild_test_e2e_char_set_2026-11-18.md): E2E character set, pass 1: all fail on build-side rules; KB gaps filled.
-- [notes/rebuild_test_e2e_char_set_pass2_2026-11-18.md](history/notes/rebuild_test_e2e_char_set_pass2_2026-11-18.md): E2E character textures for em1100, em8400, np00xx, pl1000, am0100 (7 variants), pass 2: all PASS.
-- [notes/rebuild_guide_fold_2026-11-25.md](history/notes/rebuild_guide_fold_2026-11-25.md): fold logs of 2026-11-25 for the map and character rebuild guides (what moved where, conflicts kept, items not in the KB).
-- [notes/cold_read_resolution_map_2026-11-25.md](history/notes/cold_read_resolution_map_2026-11-25.md): cold read of the folded map guide (`prompts/review_00`, Haiku reader) and its resolution from the code: 53 items, 41 valid and fixed in the KB, 11 already answered, 1 invalid; MAPF-OI-51 to 55; reader report appended.
-- [notes/cold_read_resolution_char_2026-11-25.md](history/notes/cold_read_resolution_char_2026-11-25.md): the same for the character guide: 56 items, 49 valid (7 with no code answer, now stated as such), 4 already answered, 3 invalid; CHR-O31 to 37; reader report appended.
-- [notes/cold_read_resolution_map_2026-11-25b.md](history/notes/cold_read_resolution_map_2026-11-25b.md): second cold read of the map guide: 33 items (2 blockers), 26 valid, all fixed from the code; 5 were regressions from the first round's fixes
-- [notes/rebuild_test_map_01_package_reader_2026-11-25.md](history/notes/rebuild_test_map_01_package_reader_2026-11-25.md): second KB-only package-reader rebuild, compared with the canonical tools: all pass criteria PASS (29/29 packages, 460,029 resources, 21/21 sample sha256, shift 0, signatures), gaps closed in tangoresource.md s.1/s.8; MAPF-OI-58/59
-- [notes/rebuild_test_map_02_placements_2026-11-25.md](history/notes/rebuild_test_map_02_placements_2026-11-25.md): second KB-only decl/entitysource/resolver/placement-filter rebuild, compared with a fresh 14-chapter exporter run: all pass criteria PASS (145,400 records, 0 cache/resource mismatches, stage A/B counts, 38 second transforms, 11,011 ch9 scales); gaps closed in entitysource.md s.4a/s.4b/s.8 and map_export.md s.5.1/s.6
-- [notes/rebuild_test_map_03_meshes_and_glb_2026-11-25.md](history/notes/rebuild_test_map_03_meshes_and_glb_2026-11-25.md): comparer of the second KB-only LMB/MD6/vegetation/glb-writer rebuild against a fresh ch8+ch9 `--textures off --no-lights` reference: all criteria PASS (0 index mismatches on 783 + 1,591 primitives, vegetation 10,980 within 1.2e-7); gaps closed in models.md s.4a, decl_material.md s.8c/s.8d, map_export.md s.4.5/s.5.1/s.11, map_export_rebuild.md steps 6/12 and the map_02/03/05 prompts
-- [notes/rebuild_test_map_04_lights_2026-11-25.md](history/notes/rebuild_test_map_04_lights_2026-11-25.md): comparer of the second KB-only lights rebuild against a fresh 14-chapter `--textures off` reference: counts, names/parents and all idLight geometry PASS; FAIL on 117 moveable node frames, one antipodal quaternion and 1,539 extras: ~~`confidence` (1,539 lights)~~ → `confidence` on 1,422 lights plus `noShadows` on 117 moveable lights (2026-11-26, comparer verification, data: comparer/report.json `extras_first`); gaps closed in lights.md s.1b/s.5/s.8 and map_export_rebuild.md step 9
-- [notes/rebuild_test_map_04_lights_2026-11-26.md](history/notes/rebuild_test_map_04_lights_2026-11-26.md): comparer of the third KB-only lights rebuild against a fresh 14-chapter `--textures off` reference: counts, names/parents, idLight translation/colour/intensity/range/cones and the 19 centre-restored lights PASS; FAIL on 763 of 765 spot/directional rotations and matrices (inverse quaternion) and `confidence` note order on 14 lights; gaps closed in lights.md s.8 and map_export_rebuild.md step 9 (exact quaternion components, note order, `<error>` templates, `iesPowerScale` note); re-verified 2026-11-27 with the reference reused at head `67dbea9` (identical verdict), adding the multi-value note separators and moveable `lightAxis` in lights.md s.8 and the `centre_applied_nodes` definition in guide step 9 and the map_04 prompt
-- [notes/rebuild_test_map_04_lights_2026-11-27.md](history/notes/rebuild_test_map_04_lights_2026-11-27.md): comparer of the 2026-11-27 KB-only lights rebuild against the reused 14-chapter `--textures off` reference at head `67dbea9`: counts, names/parents, colour/intensity/range/cones, all 30 extras keys and the 19 centre-restored lights PASS; FAIL on 1,354 translations, 101 rotations and 1,363 matrices from a builder-side `A·v` instead of `Aᵀ·v` error; gaps closed in lights.md s.8 (row-major `Aᵀ` index, exact `NUM` regex, moveable local translation, changer tie-break, contradiction condition, node `group`) and the per-chapter count table in map_export.md s.4.3 (guide step 9 and map_04 prompt pointers); no tool bug, no new open item
-- [notes/rebuild_test_map_04_lights_2026-11-27b.md](history/notes/rebuild_test_map_04_lights_2026-11-27b.md): comparer of the fifth KB-only lights rebuild against the reused 14-chapter `--textures off` reference at head `67dbea9`: all pass criteria PASS, with 25 ch9 `lightAxis` decimal-text differences TOLERATED as float32-identical; GUESS/BLOCKER/CONFLICT gaps closed in lights.md s.1/s.8 (19 centre names and translations, lightInfo brace `color`, parked/drop precedence, note-count bases, float32 extras), map_export.md s.4.3 (labelled skip column) and the map_04 prompt acceptance table (four ch9 worked values); no tool bug, no new open item; another cold build needed
-- [notes/rebuild_test_map_05_materials_textures_2026-11-27.md](history/notes/rebuild_test_map_05_materials_textures_2026-11-27.md): comparer of the KB-only ch8 materials/textures rebuild against a fresh `--textures half` reference: all pass criteria PASS (418/418 names and fields, 1,241/1,241 PNG pixel-identical); gaps closed in decl_material.md s.2/s.8c/s.8e, bimage.md s.12, map_export.md s.4.2, map_export_rebuild.md steps 1-3/8/11, the map_02/05/06 prompts and the map_05 acceptance table (four worked values); no tool bug, no new open item; another cold build needed
-- [notes/rebuild_test_map_06_full_exporter_2026-11-27.md](history/notes/rebuild_test_map_06_full_exporter_2026-11-27.md): comparer of the KB-only chapter-9 end-to-end rebuild against a fresh `--textures half` reference: counts, nodes, matrices, meshes except 5 LOD picks, images (2,232/2,232), slots, lights and cache PASS; FAIL on 5 meshes, 20 material records (19 `decl_color_rgb`, 1 glass placeholder factor) and 17 lights' extras (5 keys on definitions and nodes); VT count corrected 696 → 723, emission classifier `blendprogram` documented, GUESS 1-3 resolved, plus resolver/`decl_color_rgb`/changer/quote gaps filled across the guide, topic files and prompts; no tool bug, no new open item; another cold build needed
-- [notes/rebuild_test_map_06_full_exporter_2026-11-27b.md](history/notes/rebuild_test_map_06_full_exporter_2026-11-27b.md): comparer of the second KB-only chapter-9 end-to-end rebuild against the reused 2026-11-27 `--textures half` reference at `67dbea9`: counts, nodes/parents, images, slots, validator and cache PASS; FAIL on all 1,591 NORMAL accessors (per-vertex stride), 69 light-node rotations/matrices, vegetation quaternions (`[w,x,y,z]`), 3 glass factors and light extras (290 lights on 10 keys); gaps closed in models.md s.4a, lights.md s.4/s.8, decl_material.md s.8b/s.8d, map_export.md s.4.1/s.4.5/s.11/s.5.1, guide steps 6/8/9/10 and the map_03/04/05/06 prompts; no tool bug, no new open item (223 rows unchanged); another cold build needed
-- [notes/rebuild_test_map_06_full_exporter_2026-11-28.md](history/notes/rebuild_test_map_06_full_exporter_2026-11-28.md): comparer of the third KB-only chapter-9 end-to-end rebuild against the reused 2026-11-27 `--textures half` reference at `67dbea9`: counts, 5,443 nodes/matrices, 729 meshes/1,591 primitives, 764 materials/extras, 723 slots, validator and cache PASS; FAIL on 33 PNG (30 BC1 alpha written as an inverted boolean, 3 BC3 alpha branch inverted) and light extras (`startOff`/`off` false on all 10 parked lights; 40 values). Closed the `startOff` "raw flag" error and the `decl_color_rgb` 19-vs-24 count in lights.md/decl_material.md, added BC1/BC3 alpha byte rules (bimage.md s.11), `probearea`/`_ng`-pair direction, the `lights_on`/`lights_off` `group` extras, the MD6 material-table cursor, the vegetation double-YUP warning, the cache output-path rule and the prompt clarifications; no tool bug, no new open item (223 rows unchanged). **Fix round (same note): rows 12 and 18 now PASS — 2,232/2,232 PNG pixel-identical and 0 light-extras differences — with every other row unchanged; four ch9 worked values added to the map_06 prompt; no further cold build needed**
-- [notes/rebuild_test_char_01_reader_2026-11-28.md](history/notes/rebuild_test_char_01_reader_2026-11-28.md): comparer of the KB-only character reader rebuild against a fresh `--textures off --rigged` reference on `release-fixes` @ `29c0672`: table spawned/assembly counts and generic-id helper metadata FAIL, skeleton/bind/skins/positions/helper rules and `pl0000` content PASS; exact spawned and assembly rules stated, JOINTS_0 skin-local index space and `skin_joint` predicate documented, tool bug CHR-O43. **Fix round (2026-11-29, same note):** four FAILs re-compared, three corrected criteria PASS and table counts PASS (97/285) with 2 of 285 assembly row names still FAIL; assembly-name sort, attachment-entry wording and counts.json keys tightened; no new open item; another cold build needed. **Fix round 2 (2026-11-29, same note):** table re-compared in full — all 285 assembly row names now equal along with ids/prefixes/meshes/spawned; every other criterion unchanged (PASS), mesh fields TOLERATED for float32 signed zero only, every acceptance row including "Reference worked values" PASS; no KB gap, no new open item (CHR-O43 still open, 226 rows); char_01 now passes, no further cold build needed
-- [notes/rebuild_test_char_02_sebastian_2026-11-29.md](history/notes/rebuild_test_char_02_sebastian_2026-11-29.md): comparer of the KB-only `pl0000` end-to-end rebuild against a fresh `release-fixes` @ `29c0672` reference (rig inputs copied in first, fresh `TEW_WORK`): geometry, rigged node tree, skins/weights (slot order 0/48,093 — CHR-O24 confirmed on `pl0000`, CHR-O31 closed), accessor types, helpers, storage and bytes PASS/TOLERATED; FAIL on the unrigged 9-float matrix, glTF extension keys (`anisotropyStrength`, factor-only specular), three out-of-range face texture indices, 25/30 image slots (7/9 normals) and both validators. Closed the 565 bit-replication and slot-order conflicts across the KB, filled the export-file-name/card-output and glTF field-name/index-remap gaps; no tool bug, no open item added (226 rows, 56 closed); another cold build needed.
-- [notes/rebuild_test_char_02_sebastian_2026-11-29c.md](history/notes/rebuild_test_char_02_sebastian_2026-11-29c.md): comparer of the third KB-only `pl0000` end-to-end rebuild against the **reused** `release-fixes` @ `29c0672` reference (git clean): node tree, skins/weights (slot order 0/48,093), accessor types, helpers, texture table, storage, images (30/30 identical, 9/9 normals — normal truncation on `pl0000` closed) and both validators PASS; posed helper angles 36/63/44.998 executed and PASS. FAIL on geometry (NORMAL 0.01076, builder `b/127-1` vs `(b-128)/127`) and materials (explicit OPAQUE on 7, eye roughness 1.0 vs 0.18). Closed the glb `alphaMode`/`alphaCutoff` emission rule and the validator's cornea warning exemption ("0 warnings" was correct but incomplete); measured the three `counts.json` keys (9/9, 30/30, 0/48,093); no tool bug, no open item (226 rows, 57 closed); ~~another cold build needed~~ → **fix round PASS (same note)**: NORMAL 0.0 / 5.96e-8, all 12 materials field-identical (OPAQUE `alphaMode` omitted, eye roughness 0.18), all other criteria unchanged PASS; char_02 now passes, no further cold build needed.
-- [notes/rebuild_test_char_02_sebastian_2026-11-29b.md](history/notes/rebuild_test_char_02_sebastian_2026-11-29b.md): comparer of the second KB-only `pl0000` end-to-end rebuild against the **reused** `release-fixes` @ `29c0672` reference (extracted from the first run's zip; git clean): node tree, accessor types, helpers, texture table and storage PASS; FAIL on geometry (NORMAL 48,071/48,093), skins/weights (47,400 joint-set diffs, IBM 128), materials (explicit OPAQUE, render_order 3 on cut-outs), images (23/30 identical, 7/9 normals) and validation (bind 0.747). Measured the three unmeasured `counts.json` keys (23/30 images, 7/9 normals, 47,280 slot-order); root cause is contiguous instead of 32-byte-stride vertex byte reads. Closed CHR-O40 with the measured per-joint counts (attach_06 230, cloth_04/06 0, cloth_05 1); fixed the two-path normalmap-skin rule, the material-config literals and the posed-angle check; added six worked values to the char_02 prompt. No tool bug, no open item added (226 rows, 57 closed); another cold build needed.
-- [notes/rebuild_test_char_03_textures_set_2026-11-29.md](history/notes/rebuild_test_char_03_textures_set_2026-11-29.md): comparer of the KB-only seven-variant character-textures rebuild against a fresh `release-fixes` @ `29c0672` reference (half textures, rigged, `--no-render`): nodes/names, weights, helpers, material/cut counts PASS; FAIL on NORMAL byte offset, rigged YUP transpose and IBM, Keeper attachment transform, occlusion glTF slot and missing glTF `samplers`, four image slots and the np00xx assembly table (5 rows, not 3). Closed the half-mip rule from reference data (CHR-O25), added CHR-O44 for shared-`--out` table overwrites, added five worked values to the char_03 prompt; another cold build needed.
-- [notes/rebuild_test_char_03_textures_set_2026-11-29b.md](history/notes/rebuild_test_char_03_textures_set_2026-11-29b.md): comparer of the second KB-only seven-variant rebuild against the **reused**, git-clean `release-fixes` @ `29c0672` reference: acceptance counts, helpers, extensions/samplers, storage (incl. 5-row assembly table) and 79/81 image slots PASS; FAIL on node names/unrigged stem names, Keeper attachment geometry, joint order/IBM/weights (0-based slot CONFLICT), material field placement (`normalTexture` inside `pbrMetallicRoughness`) and two pl1000 metal-rough slots (`cloth` token GUESS). Closed the 1-based slot, unrigged-node-name, top-level `normalTexture`, rough-token and item-chain-root rules across `character_rig.md`, `character_export.md`, the guide steps 7/8/10 and the prompt; no tool bug, no new open item (227 rows); another cold build needed. **Fix round (same note):** with the five builder fixes, nodes/names, skins/IBM, weights, helpers, extensions, storage, 80/80 image slots and every acceptance and worked-value row PASS; FAIL remains on em8400 `--attachments` geometry (POSITION 1.29522 / NORMAL 1.58720 — grip is `wp8401_00` but T used the glTF bind `BP = C4·D·inverse(IBM)` instead of the game-space `B = inverse(IBM)`) and pl1000 materials (`extras.render_order` 2 on hair and lash against 0). Closed the attachment bind-space rule in `character_rig.md` s.13.7 / guide step 10 and the exact render-order mapping in `character_export.md` s.17.4/17.5 / guide step 8 / prompt; no tool bug, no new open item (227 rows, 58 closed); another cold build needed. **Fix round 2 (same note):** em8400 `--attachments` geometry POSITION/NORMAL max 0 (rigged NORMAL 1.19e-07 float32) and pl1000 all material fields equal in both glbs (hair/lash `render_order` 0, eye occlusion 2, cornea 3); every other criterion on all 7 variants, every acceptance row and every worked-value row unchanged and PASS; no further KB gap or tool bug, no row-count change; **char_03 now passes, no further cold build needed**.
-- [notes/cold_read_resolution_char_2026-11-25b.md](history/notes/cold_read_resolution_char_2026-11-25b.md): second cold read of the character guide: 41 items (3 blockers), 25 valid, fixed from the code; 8 were regressions from the first round's fixes
-- [notes/deflate_root_cause_2026-11-20.md](history/notes/deflate_root_cause_2026-11-20.md): hair blue PASS in game; `Z_FINISH` vs `Z_SYNC_FLUSH` root cause of the B1-B8f hangs; B8c rebuilt and self-tested.
-- Plan for the e2e tests: claude.ai project "Character and Map", `claude/kb_e2e_rebuild_test_plan.md` (not in this folder).
-- [notes/scripts/parse_con.py](history/notes/scripts/parse_con.py): builds the `con__*` registry parts from `console_cmds.md` and `cvars.md`.
-
-### pipelines and paths in repo docs
-Command syntax and regeneration steps live in each repo's docs, not in the KB. Start with the repo README named in the relevant pipeline file.
+MIT, "The TEW Knowledge authors" ([LICENSE](LICENSE)). The same licence is in each tool folder. It covers our notes and code only: it grants no rights in the game, its files, or anything exported from them. *The Evil Within* is a trademark of its owners. This project is not affiliated with Tango Gameworks, Bethesda, ZeniMax, Microsoft or Epic Games ([DISCLAIMER.md](DISCLAIMER.md)).

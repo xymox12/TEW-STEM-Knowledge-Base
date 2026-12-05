@@ -60,5 +60,5 @@ High-priority rows still open in the registry, grouped:
 ## Canonical locations
 
 - **Working copy**: `<Command_console>` (repos and `dump\`); the only stock install is `<stock install>`, the live install is `<live install>` (placeholders for your own folders, defined in [paths.md](paths.md), "About the paths in this KB").
-- **Knowledge base**: `<KB>`. Index in [README.md](README.md), policies in [DECISIONS.md](DECISIONS.md), tables in [registries/](registries/), history in [history/README.md](history/README.md).
+- **Knowledge base**: `<KB>`. Index in ~~[README.md](README.md)~~ → [INDEX.md](INDEX.md) (moved 2026-12-05; README.md is now the newcomer introduction and quickstart), policies in [DECISIONS.md](DECISIONS.md), tables in [registries/](registries/), history in [history/README.md](history/README.md).
 - **Project history**: claude.ai project "Character and Map" (private); copies in [history/claude_project/](history/claude_project/INDEX.md).

@@ -42,6 +42,10 @@ venv/
 
 # Screenshots and images are not tracked (game characters and game assets).
 *.png
+# Exception: screenshots of our own tools' windows (GUI docs and README).
+# They show the tool UI and small preview thumbnails only, never extracted assets.
+!tew_character_export/docs/images/*.png
+!tew_map_export/docs/images/*.png
 
 # ---- Outside motion data (licensed separately) ----
 *.bvh
