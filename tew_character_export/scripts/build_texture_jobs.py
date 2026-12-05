@@ -202,6 +202,35 @@ def main(argv=None):
                if r["placeholder"].get("is_placeholder") else r["alpha_cause"]))
         jobs["materials"][name] = entry
 
+    # An alias's target need not be one of this character's own materials:
+    # pl0017's pl0000_teethtongue_c_ng points at pl0000_head_c_ng, but pl0017
+    # wears the pl0020 head, so the target was never decoded and the alias
+    # copy in decode_character_textures found nothing.  Queue the target's
+    # maps for decoding only; it gets no material_table row or glb material.
+    queued = {b["material"] for b in jobs["bimage"]}
+    for alias, target in sorted(jobs["aliases"].items()):
+        if target in jobs["vt"] or target in queued:
+            continue
+        tst = resolver.resolve(target)["storage"]
+        tkind = tst["kind"]
+        if tkind == "virtual_texture":
+            jobs["vt"][target] = {"vmtr": {k: tst[k] for k in
+                                           ("atlas", "x", "y", "w", "h")}}
+        elif tkind == "bimage":
+            pkg = scan.get("bimage_packages", {}).get(
+                material_resolver.norm(target),
+                a.package if not a.character else None)
+            jobs["bimage"].append({"material": target,
+                                   "resource": tst["resource"],
+                                   "package": pkg})
+            queued.add(target)
+        else:
+            print("WARNING: alias %s -> %s: target is %s, nothing to copy"
+                  % (alias.rsplit("/", 1)[-1], target.rsplit("/", 1)[-1], tkind))
+            continue
+        print("alias target %s queued (%s) for %s"
+              % (target.rsplit("/", 1)[-1], tkind, alias.rsplit("/", 1)[-1]))
+
     outdir.mkdir(parents=True, exist_ok=True)
     with open(outdir / "vt_materials.json", "w", encoding="utf-8") as fh:
         json.dump({"materials": jobs["vt"]}, fh, indent=1)
