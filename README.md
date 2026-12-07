@@ -7,7 +7,7 @@
 This repository holds two things side by side:
 
 - **A knowledge base (KB).** The Markdown folders at the top level record what we have worked out about the game's engine (idTech5, "Tango"). That covers file formats, how the engine loads and draws things, exe addresses, console commands, and experiments, including the ones that failed.
-- **Four Python tools** built on that knowledge:
+- **Five Python tools** built on that knowledge:
 
 | Tool | What it does | Writes to your game install? |
 |---|---|---|
@@ -15,6 +15,7 @@ This repository holds two things side by side:
 | [`tew_character_export`](tew_character_export/README.md) | Exports any of the 209 character ids (Sebastian, enemies, NPCs) as a textured `.glb` and a skinned `.glb`, plus a pose viewer | No, read only |
 | [`tew_texture_import`](tew_texture_import/docs/stem.md) | **STEM** (Shader, Topology and Environment Modding): paint a new look for Sebastian and install it in the game | **Yes**, with backups and an uninstall command |
 | [`tew_body_swap`](tew_body_swap/README.md) | Replaces the player body with another character's, from a per-character profile: scans the candidate, proposes the joint map, builds and checks the mesh offline, then installs the mesh and decls | **Yes**, with backups and an uninstall command |
+| [`tew_enemy_randomizer`](tew_enemy_randomizer/README.md) | Randomises enemy placements in a chapter by permuting whole enemy records in its `.entitysource` table, then builds and installs the chapter package (prototype) | **Yes**, on install, with a stock backup and a restore command |
 
 > **Maintenance status: not actively maintained. Please fork it.** This repository is shared so that anyone who is interested can fork it, build on it and take it further. I'm not actively maintaining it and may not reply to issues or pull requests. I may still update it now and then if something catches my interest. Everything is MIT-licensed, and the knowledge base is written so that others can pick up where it stops: [STATUS.md](STATUS.md) lists the next steps and [registries/open_items.csv](registries/open_items.csv) lists the open questions.
 
@@ -304,7 +305,7 @@ For more, each tool's README walks through every script it uses step by step.
 | `reference_code/` | source copies (cp -p) of the code-only pieces the rebuild needs: VT page emulator and character viewer. See its README. |
 | `prompts/` | ready-to-use agent prompts for KB-only rebuilds of each exporter function, with shared builder and comparer briefs; start at prompts/README.md |
 | `history/` | verbatim copies of checkpoints, agent prompts and superseded notes. Never edited. What each kind of file is: [history/README.md](history/README.md). |
-| `tew_map_export/`, `tew_character_export/`, `tew_texture_import/` | the three tools; each has its own README (how to run) and `docs/` (working notes) |
+| `tew_map_export/`, `tew_character_export/`, `tew_texture_import/`, `tew_body_swap/`, `tew_enemy_randomizer/` | the five tools; each has its own README (how to run) and, where it has one, `docs/` (working notes) |
 
 The KB holds the **knowledge**: formats, evidence and decisions. Each tool's README and `docs/` hold the **how to run**. When the two disagree, the KB topic file is current.
 

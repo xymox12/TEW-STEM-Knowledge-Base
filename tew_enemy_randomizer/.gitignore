@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Generated work: payloads, packages, backups and reports are game-derived
+# and never committed.  The documented work folder is <repo root>\dump\enemy_randomizer\.
+work/
+dump/
+state/
+*.entitysource
+*.tangoresource
+*.bak_enemy_randomizer
+*.installing
+*.restoring
+*.enemy_randomizer.json
+
+# Generated JSON report names.  Other *.json (data, config) stays trackable.
+*_catalog.json
+*_seed*.json
+*_report.json

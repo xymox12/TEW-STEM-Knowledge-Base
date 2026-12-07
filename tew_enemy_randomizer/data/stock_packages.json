@@ -1,0 +1,118 @@
+{
+  "a_planted_seed_will_grow.tangoresource": {
+    "sha256": "9355e32b27a99bd25ff41d8925d84abeac81174ccc634fc2c23dbd9c7cdc2b30",
+    "size": 283408949
+  },
+  "an_emergency_call.tangoresource": {
+    "sha256": "8e08788c64458712bc4f39607be9d23a16039efc24e1649662178440582b4dde",
+    "size": 491185513
+  },
+  "an_evil_within.tangoresource": {
+    "sha256": "5c78062f4018a208fe8e83cb40c4f748bfdcd6b65584d835901c9a3dffb27710",
+    "size": 577118934
+  },
+  "casualties.tangoresource": {
+    "sha256": "16931e25527eac59956db8e76cdccf35cb6c2ee60c4431f076de3c288b5deb66",
+    "size": 355375068
+  },
+  "claws_of_the_horde.tangoresource": {
+    "sha256": "fde78ec86e85a59078641c94c88929c6e16cf2655447b79beecf25a5f7655ff1",
+    "size": 344181133
+  },
+  "common.tangoresource": {
+    "sha256": "25cc6772e05bb1b9af19b5a1845c43ff31636771dbe97696f00b6363e2d29dbf",
+    "size": 50008892
+  },
+  "dlc1_chapter1.tangoresource": {
+    "sha256": "b730fa82dd0426005a3e9c2e722db0849e3dbd09ca8b11a29f09ffb6e43b7e20",
+    "size": 481736617
+  },
+  "dlc1_chapter2.tangoresource": {
+    "sha256": "85c7c25954345e9e87d6325ae70445169c0924aec11f21d351169d13800d58e5",
+    "size": 472387239
+  },
+  "dlc2_chapter3.tangoresource": {
+    "sha256": "0b34d634380caf62d5115327683800877552ea02cb0336ccf81aa5e5067b22a7",
+    "size": 513053226
+  },
+  "dlc2_chapter4.tangoresource": {
+    "sha256": "440bcf54364ea82d673d1065da956114d2a0031b9045b433cfb610ce854098f3",
+    "size": 559117206
+  },
+  "dlc_box_stage_0_main.tangoresource": {
+    "sha256": "68e9871fe09223e3ae551ff189b6b298fc1168355eb0cbde0e037211133b711d",
+    "size": 332186332
+  },
+  "init.tangoresource": {
+    "sha256": "b4a5bcbe7a11b7fc2cae6e1ab59c7975f948a3e38f96cd14f78803fcdf9b9bfa",
+    "size": 2196255
+  },
+  "inner_recesses.tangoresource": {
+    "sha256": "e8493e5d0380d3e8c6e760bf59b08e8c14e4ae3fe7a35d921031d4e0ad40fbf4",
+    "size": 500400779
+  },
+  "losing_grip_on_ourselves.tangoresource": {
+    "sha256": "6911c451f8b1b81a959e70cab64c4fb56b48d4da7aba9021860a2f1973526bc9",
+    "size": 496707829
+  },
+  "modelviewer.tangoresource": {
+    "sha256": "d05e40cae58f00ee550652e7e99b008919470c8ed1d8b984be91758fe90f879b",
+    "size": 345377736
+  },
+  "modelviewer_dlc1.tangoresource": {
+    "sha256": "40f71d8f76cbdc38260e553f4fbdb33724982d538c9cba3146d76fc1f2d92c79",
+    "size": 121923110
+  },
+  "modelviewer_dlc2.tangoresource": {
+    "sha256": "8df900024cee67af4db513cfd60b6e01df6afcc1dec97f6846f10adad92fcb3f",
+    "size": 115627138
+  },
+  "p1.tangoresource": {
+    "sha256": "8d2b8f9613bf3de330764311213a1073fdc8bcf945eab1b64f1898a5b40fe208",
+    "size": 2734794
+  },
+  "remnants.tangoresource": {
+    "sha256": "bf142c076bd71c901be0312b063cfc48bee3bfcf7f2bac0f410c5bbb0f9b8208",
+    "size": 395638343
+  },
+  "reunion.tangoresource": {
+    "sha256": "6141bbc32ad9851fa00856f249173183f0eec9f914f2e77e9f8951d07e5c3ee9",
+    "size": 426287577
+  },
+  "the_craftsmans_tools.tangoresource": {
+    "sha256": "5a9f2bb5c8476a9551e29be4c6eebaa2fad507aa14418b1e003bd96cc4fa2552",
+    "size": 457153769
+  },
+  "the_cruelest_intentions.tangoresource": {
+    "sha256": "f64f6beec900d9be98e62ce4e9d695d00dc537730f2dcd1a7a49d453b10cf2d6",
+    "size": 468719581
+  },
+  "the_keeper.tangoresource": {
+    "sha256": "101ebd8cfb24386d92cb6d87d165580763c07ed882632021b08e7d23c750cf63",
+    "size": 385840202
+  },
+  "the_ride.tangoresource": {
+    "sha256": "299b626b6f27536106e78262c3400027a939b85c21e0828f5ed1b30eefe7ddcf",
+    "size": 328412508
+  },
+  "title.tangoresource": {
+    "sha256": "e7b9c999cb85687537c5a6bdbf54f3a9e15061f737ad5f5031b0bbbf348824b4",
+    "size": 41927307
+  },
+  "title_dlc1.tangoresource": {
+    "sha256": "9c3494f2561738f6b796aefe914b62b955864ab63c8b1a13e5d7badb3ce7d5e2",
+    "size": 39692179
+  },
+  "title_dlc2.tangoresource": {
+    "sha256": "d76ed2eb485b3b7526d14f5d4a82092899980e3248deccb4836529593e3b1b57",
+    "size": 41364724
+  },
+  "title_dlc3.tangoresource": {
+    "sha256": "b34d4000808303f038398a79b59c88c5850e40efcf3327c38645cf5ccf24f3df",
+    "size": 102742863
+  },
+  "ulterior_motives.tangoresource": {
+    "sha256": "5088bcde951e2698a8910c659bfda592770ebef8f8a69cc3050e49dbf00bd6fe",
+    "size": 363836027
+  }
+}
