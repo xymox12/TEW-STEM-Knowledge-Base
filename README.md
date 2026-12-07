@@ -7,13 +7,14 @@
 This repository holds two things side by side:
 
 - **A knowledge base (KB).** The Markdown folders at the top level record what we have worked out about the game's engine (idTech5, "Tango"). That covers file formats, how the engine loads and draws things, exe addresses, console commands, and experiments, including the ones that failed.
-- **Three Python tools** built on that knowledge:
+- **Four Python tools** built on that knowledge:
 
 | Tool | What it does | Writes to your game install? |
 |---|---|---|
 | [`tew_map_export`](tew_map_export/README.md) | Exports any of the 15 story chapters as a textured, instanced glTF scene with lights, plus a browser fly-through | No, read only |
 | [`tew_character_export`](tew_character_export/README.md) | Exports any of the 209 character ids (Sebastian, enemies, NPCs) as a textured `.glb` and a skinned `.glb`, plus a pose viewer | No, read only |
 | [`tew_texture_import`](tew_texture_import/docs/stem.md) | **STEM** (Shader, Topology and Environment Modding): paint a new look for Sebastian and install it in the game | **Yes**, with backups and an uninstall command |
+| [`tew_body_swap`](tew_body_swap/README.md) | Replaces the player body with another character's, from a per-character profile: scans the candidate, proposes the joint map, builds and checks the mesh offline, then installs the mesh and decls | **Yes**, with backups and an uninstall command |
 
 > **Maintenance status: not actively maintained. Please fork it.** This repository is shared so that anyone who is interested can fork it, build on it and take it further. I'm not actively maintaining it and may not reply to issues or pull requests. I may still update it now and then if something catches my interest. Everything is MIT-licensed, and the knowledge base is written so that others can pick up where it stops: [STATUS.md](STATUS.md) lists the next steps and [registries/open_items.csv](registries/open_items.csv) lists the open questions.
 

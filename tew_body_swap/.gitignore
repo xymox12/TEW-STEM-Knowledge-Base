@@ -1,0 +1,14 @@
+# build output
+out/
+*.bmd6model
+*.tmp
+
+# installer state and backups (never commit game data)
+state/
+*.tangoresource
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/

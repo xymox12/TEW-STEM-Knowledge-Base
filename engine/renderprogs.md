@@ -204,6 +204,76 @@ User-run tests in chapter 5 (Inner_Recesses), all through
   The 1254x1254 single-mip loose file was replaced by 2048 + mips for safety
   (1254 is not a multiple of 4); not proven to be required. [in-game]
 
+## 5c. Stock shader maths for the Blender look-dev (2026-12-06)
+
+Disassembled read-only from the shipped `.pd3d` in `common.tangoresource` with
+`D3DCompiler_43.dll` / `D3DDisassemble`; the full listings and the per-material
+table are `<Command_console>/blender_lookdev/` and
+`claude/blender_lookdev_checkpoint1.md` (both not in this repo). This section is the instruction-level
+summary used by the Blender groups; it does not replace s.3-5b. [static,
+2026-12-06; data, decl text]
+
+- **Albedo is squared.** In `lppalbedocharacterwithspec` the VT diffuse plane is
+  sRGB-decoded (`exp2(log2(Y)*2.2)`), YCoCg-R reconstructed, then
+  `r0 = r2 * r2` (asm 136-145). The direct `t7` sample is also squared
+  (`r6 = r6 * r6`, 175-176); VT materials normally read black/default there.
+  `lppalbedoalphaforwardanisotropic` squares its `t1` transmap the same way
+  (174-175). Base colour in the Blender groups is therefore
+  `linear(sheet)^2`.
+- **`lppalbedocharacterwithspec` (plain, one RT).** Diffuse =
+  `VT albedo^2 * lightbuffer * saturate(2*(1-metalness))` (252, 275-278); the
+  light buffer is t9 plus the `lppmultipasscharacterlight*` terms. Spec uses the
+  light-prepass spec buffer t10 and env map t8 with a Beckmann-like lobe
+  `0.22*exp((n2-1)/(r2*n2))/(pi*r2*n2^2+1e-5)`, clamp 5, where
+  `r = 1 - surfaceproperty.r*0.998`, `n2 = NdotH^2` (211-228), then
+  `envmapstrength`, `speculartint`, `newspecularscale` and the Fresnel pair
+  (233-255); transmission is t11 x squared t7 x translucency mask
+  (256-277). Final adds fog at 278-288. Tools leather and metal use this plain
+  program: their decls have no `sssprogram`, and the in-game base-albedo blue
+  probe hit the leather/metal (TEX-T57).
+- **`lppalbedocharacterwithspec_outputseparatespecular` (two RTs).** Same maths,
+  cbuffer adds `ssssstrength` (368) and `wsssssseparatespecular` (384), fog moves
+  to 400. With `ssssstrength > 0.001` and `wsssssseparatespecular != 0`, o0 is
+  the diffuse-only result (`saturate(2*(1-metalness)) * VT albedo^2 * light`,
+  275-288) and o1 is the spec/env/transmission sum (289-291); otherwise o0 is
+  combined and o1 = 0. Materials with an `sssprogram` are drawn with this
+  variant (s.5b, colour probes; TEX-T57). The selector code is still open
+  (TEX-OI-53).
+- **`ssssskin`.** 17-tap 1D depth-aware screen blur. t0 `ssssscattermask`,
+  t1 `viewcolormap`, t2 `viewdepthmap`, t12 `separatespecularrt`; cbuffer
+  `sssdirection`, `ssssstrength`, `ssssclipdistance`, `sssskernel0..16`.
+  Offset = `sssdirection * ssssstrength * kernel_i.w * 0.01 / max(depth,1)`,
+  scaled by the scatter mask (104-118); depth reject
+  `min(abs(depth_centre-depth_sample)*15,1)`, disabled when
+  `ssssstrength <= 0.001`; accumulate `kernel_i.xyz * colour`; add t12; write
+  alpha 0 and replace the colour (264-286). `ssssstrength` is a **width
+  multiplier, not a colour gain**. The kernel constants are callback constants,
+  not the decl; whether they sum to 1 is not verified. `ssscolor1..5`,
+  `ssscolor*radius/weight`, `ssssfalloffrgb`, `ssssstrengthrgb` and
+  `sssubsurfacecolorscale` are **not in this cbuffer**; their consumer is open
+  (TEX-OI-57).
+- **`lppalbedoalphaforwardanisotropic` (hair/beard/lash).** The decl's
+  `stageprogram` names this program (20-21 copies each); the separate
+  `lppalbedohair`/`lppbeardng`/`lppeyelash` programs are present but no stock
+  copy of these decls names them (TEX-OI-58). t0 normal, t1 transmap (squared),
+  t2 spec, t3 flow, t4 hair LUT, t5-t7 probes; anisotropic tangent/half-vector
+  lobe, probe/backlight and `anisocolor0/1`, `hairparms`,
+  `hairshinewhitecolor`; alpha from transmap, no `discard`. The MASK cut-out is
+  an alpha-test state at `clipthreshold` 0.9 (first value; the later 0.85
+  duplicate is ignored by the decl parser).
+- **`lppalbedoalphaforward_eye`.** `powergloss` is scaled by `1/128`; the shader
+  evaluates Beckmann/GGX-like lobes for the parallel and multipass lights
+  (134-279), an env-map term with `envmapstrength`, `envmapdiffusestrength`,
+  `envmapambientstrength`, Fresnel and `newspecularscale` (287-316), and writes
+  alpha from the transmap x Fresnel (318). Cornea is BLEND.
+- **`basicfilterocclusion`.** Two constants (`fogcolor`, `ditheralpharate`) and
+  one `transmap`; screen-space filter card, not a lit material (52-61).
+
+For the Blender groups this makes the albedo exact, the spec lobe/metalness/
+tint close, and EEVEE lighting/subsurface approximate. The chapter 5 patch
+comparison (CIEDE2000 0.9-5.0) is in `pipelines/blender_lookdev.md` s.5 and
+`claude/blender_lookdev_checkpoint3.md` (not in this repo).
+
 ## 6. Negative / corrected results
 
 * `ssssskinvmtr` probes (`maskprobe`, `fullsig`, plain `transmap`, `spare1map`)

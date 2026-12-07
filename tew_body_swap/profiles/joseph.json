@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "profile": "joseph",
+  "label": "Joseph",
+  "notes": "Worked example. Offline-validated build plus the D1/D2 chapter-6 test sheet (2026-12-07). Values are measured from the stock install; see docs/DESIGN.md for provenance.",
+
+  "source": {
+    "package": "losing_grip_on_ourselves",
+    "mesh_entry": "generated/nextgen/characters/pl/pl9000/model/pl9000_ng.bmd6model",
+    "decl_entry": "generated/decls/md6def/pl/pl9000.md6.decl",
+    "expect": {
+      "mesh_bytes": 1033885,
+      "mesh_sha256_16": "8F2367A0E403C421"
+    }
+  },
+
+  "target": {
+    "package": "losing_grip_on_ourselves",
+    "body_entry": "generated/nextgen/characters/pl/pl0000/model/pl0000_ng.bmd6model",
+    "player_decl_entry": "generated/decls/md6def/pl/pl0000.md6.decl",
+    "prop_mesh_entry": "generated/nextgen/characters/pl/pl0010/model/pl0010_ng.bmd6model",
+    "prop_decl_entry": "generated/decls/md6def/pl/pl0010.md6.decl",
+    "expect": {
+      "body_bytes": 1804406,
+      "body_sha256_16": "1AC4BEB5B2D2AED2",
+      "player_decl_sha256_16": "40596282961644DD",
+      "prop_decl_sha256_16": "6D39094688140055"
+    }
+  },
+
+  "chapters": ["losing_grip_on_ourselves"],
+
+  "submeshes": {
+    "keep": [
+      "m_head", "m_eye", "m_eyelash", "m_eye_ao", "m_meganehuti",
+      "m_megane", "m_hair", "m_holster_back", "m_pants", "m_pants_normal",
+      "m_skinarm", "m_vest", "m_vest_normal", "m_metal"
+    ],
+    "drop": ["m_pants_blood", "m_vest_blood", "m_head_damage"],
+    "rename": {"m_head": "m_face"},
+    "face": "m_head",
+    "draws": "flat"
+  },
+
+  "materials": {
+    "repoint": [
+      {
+        "from": "characters/pl/pl9000/model/texture/pl9000_head_c_ng",
+        "to": "characters/pl/pl9010/model/texture/pl9010_head_c_ng",
+        "why": "the source path has a .vmtr record only in dlc2_chapter3; the target is pixel-identical and ships in common"
+      }
+    ]
+  },
+
+  "joints": {
+    "map": {
+      "eye_l": "l_eye",
+      "eye_r": "r_eye",
+      "eyelid_u_l": "l_eyelid",
+      "eyelid_d_l": "l_eyelid_down",
+      "eyelid_u_r": "r_eyelid",
+      "eyelid_d_r": "r_eyelid_down",
+      "eyebrow_l_in": "l_eyebrow_00",
+      "eyebrow_l_out": "l_eyebrow_01",
+      "eyebrow_r_in": "r_eyebrow_00",
+      "eyebrow_r_out": "r_eyebrow_01",
+      "nose_l_in": "l_nose",
+      "nose_r_in": "r_nose",
+      "cheek_l_out": "l_cheek_up",
+      "cheek_r_out": "r_cheek_up",
+      "nose_center": "head",
+      "mouth_u_center": "head",
+      "mouth_u_l_middle": "head",
+      "mouth_u_r_middle": "head",
+      "mouth_l_corner": "head",
+      "mouth_r_corner": "head",
+      "mouth_l_side": "head",
+      "mouth_r_side": "head",
+      "glasses": "head",
+      "mouth_d_l_middle": "jaw",
+      "mouth_d_r_middle": "jaw",
+      "mouth_d_center": "jaw",
+      "tongue_00": "jaw",
+      "tongue_01": "jaw",
+      "l_strap": "spine_02",
+      "r_strap": "spine_02"
+    },
+    "override": {
+      "attach_02": "attach_06"
+    },
+    "why": {
+      "attach_02": "shared name but a different anchor: 12.23 from the target's attach_02 and 2.35 from attach_06 (same parent spine_02, which the target's own holster rides)",
+      "cheek_l_out": "cheek_up (1.38 after the scale) beats cheek_down (2.43)",
+      "eye_l": "true counterpart: the target body binds its own eye mesh 100% to l_eye/r_eye"
+    }
+  },
+
+  "scale": {
+    "mode": "uniform",
+    "about": "origin",
+    "factor": 1.039524,
+    "factor_note": "the tested build was scaled with this rounded value; the body-bone fit is 1.0396482248 and the all-shared fit 1.0395242670, both recorded under fit",
+    "fit": {
+      "method": "least_squares_through_origin",
+      "joints": "body_bones",
+      "shared_body_joints": 62,
+      "expect_factor": 1.0396482248156118,
+      "expect_tolerance": 1e-06,
+      "ratio_p10": 1.0371,
+      "ratio_p50": 1.0407,
+      "ratio_p90": 1.0416,
+      "residual_median": 0.439,
+      "residual_p90": 0.455,
+      "residual_max": 0.590,
+      "shift_median": 0.418,
+      "shift_p90": 0.431
+    }
+  },
+
+  "verdict": {
+    "good_residual_median": 0.75,
+    "good_residual_p90": 1.25,
+    "good_residual_max": 2.0,
+    "risky_shift_median": 1.8,
+    "good_finger_chain_pct": 90.0,
+    "risky_finger_chain_pct": 80.0,
+    "false_friend_units": 5.0,
+    "counterpart_units": 1.5,
+    "min_shared_bone_joints": 40,
+    "max_unmapped_slots_pct": 1.0
+  },
+
+  "decl": {
+    "newlines": "lf",
+    "cloth": "strip",
+    "kits": {
+      "normal": "m_face m_eye m_eyelash m_eye_ao m_meganehuti m_megane m_hair m_holster_back m_pants m_pants_normal m_skinarm m_vest m_vest_normal m_metal",
+      "headless": "m_holster_back m_metal m_pants m_skinarm m_vest m_vest_normal m_pants_normal",
+      "headdamage": "m_holster_back m_metal m_pants m_skinarm m_vest m_vest_normal m_pants_normal",
+      "bodydamage": "m_face m_eye m_eyelash m_eye_ao m_meganehuti m_megane m_hair m_holster_back m_pants m_pants_normal m_skinarm m_vest m_vest_normal m_metal",
+      "Crash": "m_face m_eye m_eyelash m_eye_ao m_meganehuti m_megane m_hair m_holster_back m_pants m_pants_normal m_skinarm m_vest m_vest_normal m_metal",
+      "armless_lr": "m_face m_eye m_eyelash m_eye_ao m_meganehuti m_megane m_hair m_holster_back m_pants m_pants_normal m_skinarm m_vest m_vest_normal m_metal",
+      "dismembered": "m_face m_eye m_eyelash m_eye_ao m_meganehuti m_megane m_hair m_holster_back m_pants m_pants_normal m_skinarm m_vest m_vest_normal m_metal",
+      "bodyless": ""
+    },
+    "why": {
+      "headdamage": "the source's head-damage submesh is dropped, so this kit is the headless body set",
+      "newlines": "the recorded artifacts are LF because the original strip step read the decl in text mode; the tool default is 'preserve' (stock is CRLF)"
+    }
+  },
+
+  "prop": {
+    "mesh": "stock",
+    "decl": "clean",
+    "far": {"trans": [0, 0, -10000]}
+  },
+
+  "render": {
+    "closeup_submeshes": ["m_face", "m_eye", "m_eyelash", "m_eye_ao", "m_meganehuti", "m_megane"],
+    "poses": {
+      "elbow": {"joint": "l_forearm", "axis": [0, 1, 0], "deg": 60},
+      "knee": {"joint": "l_shin", "axis": [0, 1, 0], "deg": 60},
+      "fingers": {"pattern": "{side}_{finger}_{01,02}", "axis_sign": {"l": 1, "r": -1}, "deg": 40},
+      "jaw": {"joint": "jaw", "axis": [0, 1, 0], "deg": 25}
+    }
+  },
+
+  "regression": {
+    "nowarp_mesh_sha256": "b182b62903a8aa951a0cc8ab42dd37fb6166cc60372b21ecbaec24bf1405eb18",
+    "scaled_mesh_sha256": "07f9c5c73c0e6dee14255bc546c61378fa1597f8ad7bd1717c798dfc4f5f17b9",
+    "decl_sha256": "53238624f1f34b3a13bc77cf3d04230bdde72ec13fb83b7351dcd43dd556e555",
+    "decl_far_sha256": "992780ee684b5c4fba486c556a201896bf8064aa8e717d5f982f758e849bf77d",
+    "propdecl_sha256": "c31e99b5f5f33f60a534c7a76c23d72ea606bff6f2d1352dbf1dec864fdd253e",
+    "dryrun_patched_sha256": {
+      "losing_grip_on_ourselves": {
+        "normal": "0c5e1e0f2c688059",
+        "far": "600d652e4939aa51"
+      }
+    }
+  }
+}

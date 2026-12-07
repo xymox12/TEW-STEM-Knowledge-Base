@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "comment": "Generic rig-naming rules. No character names: these describe how character rigs in this engine name joints, and how to classify them for the fit and the map.",
+
+  "category": {
+    "attach_names": ["origin", "trajectory", "event_pos"],
+    "attach_prefixes": ["attach"],
+    "cloth_markers": ["cloth"],
+    "helper_prefixes": ["bn_", "sup_"],
+    "helper_infixes": ["_sup_"],
+    "helper_suffixes": ["_normalmap"],
+    "helper_names": ["l_sleeve", "r_sleeve"],
+    "face_tokens": ["eye", "eyelid", "eyebrow", "nose", "mouth", "cheek",
+                    "tongue", "temple", "glabella", "tan", "rip"],
+    "face_names": ["jaw_tip", "neck_center", "neck_r_side", "neck_l_side"],
+    "head_names": ["head", "jaw"]
+  },
+
+  "counterparts": [
+    {"pattern": "^eye_(l|r)$", "targets": ["{1}_eye"]},
+    {"pattern": "^eyelid_u_(l|r)$", "targets": ["{1}_eyelid"]},
+    {"pattern": "^eyelid_d_(l|r)$", "targets": ["{1}_eyelid_down"]},
+    {"pattern": "^eyebrow_(l|r)_in$", "targets": ["{1}_eyebrow_00"]},
+    {"pattern": "^eyebrow_(l|r)_out$", "targets": ["{1}_eyebrow_01"]},
+    {"pattern": "^nose_(l|r)_in$", "targets": ["{1}_nose"]},
+    {"pattern": "^cheek_(l|r)_out$", "targets": ["{1}_cheek_up", "{1}_cheek_down"]},
+    {"pattern": "^(.+)_(l|r)$", "targets": ["{2}_{1}"]}
+  ]
+}

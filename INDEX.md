@@ -14,6 +14,7 @@ Every file in the KB. `history/claude_project/` is indexed by its own [INDEX.md]
 - [LICENSE](LICENSE): MIT, "The TEW Knowledge authors" (2026-11-30, user); the same file is in the three code repos.
 - [DISCLAIMER.md](DISCLAIMER.md): unofficial project, no game content, back up your install and saves, no warranty, paths not included.
 - `.gitattributes` (no line-ending conversion: files are stored byte for byte) and `.gitignore` (Python caches) (2026-11-30).
+- [tew_body_swap/](tew_body_swap/README.md): the player body-swap tool (2026-12-07): one CLI, per-character profiles, an independent checker and an in-place installer; the method is in [pipelines/body_swap.md](pipelines/body_swap.md).
 
 ### reference_code/
 - [reference_code/README.md](reference_code/README.md): `vt_extract.py` and `tew_page_emu.py` (VT page decode by emulation), `character_viewer_index.html` (character pose viewer); origin path, commit, dependent step.
@@ -45,6 +46,8 @@ Every file in the KB. `history/claude_project/` is indexed by its own [INDEX.md]
 - [character_export_rebuild.md](pipelines/character_export_rebuild.md): build guide to rebuild the character exporter, in dependency order, with acceptance numbers.
 - [texture_import.md](pipelines/texture_import.md): texture re-import: the working atlas pipeline (B7, s.0), ~~the de-virtualising strategy (re-test pending)~~ → the working atlas pipeline (B7, s.0; accessories, raincoat, C6 combined profile s.0b-0f), the closed de-virtualising route (s.1) (2026-11-24, review), built assets, install state, tests and decisions.
 - [material_route_strategies.md](pipelines/material_route_strategies.md): diagram and table comparing the material modding routes, a snapshot of 2026-12-04.
+- [body_swap.md](pipelines/body_swap.md): the player body-swap tool (`tew_body_swap`): commands, profile, joint map and review, verdict calibration, Joseph byte-identical regression, installer and limits (2026-12-07).
+- [blender_lookdev.md](pipelines/blender_lookdev.md): Blender 5.3 `pl0000` preview, `TEW_*` groups, look loader and bimage compression preview, chapter 5 rig and patch (2026-12-06); preview only, no game writes.
 - [viewers.md](pipelines/viewers.md): fly-through `index.html` and `chapter.html`, controls, serving and behaviour rules.
 - [live_tools.md](pipelines/live_tools.md): proxy hook and live tools, parked overlay and minimap, superseded routes.
 
@@ -62,6 +65,7 @@ Every file in the KB. `history/claude_project/` is indexed by its own [INDEX.md]
 - [early_investigations.md](experiments/early_investigations.md): four investigations from 2026-11-06 to 11-11; superseded parts are marked.
 - [texture_import_tests.md](experiments/texture_import_tests.md): texture import offline and in-game tests, PASS, FAIL and BLOCKED, with negative results; the 2026-11-19 register (B1-B8f hangs, B7 tinted PASS, ~~B7 real pending~~ → B7 real PASS (TEX-T32) (2026-11-24, review)) in s.2b. 2026-11-22: TEX-T44 (decl route closed, static), TEX-T45 (damage variant C PASS in game); 2026-11-22..24: TEX-T46-T48 accessories, T49/T50 raincoat, T51-T55 head stage, C6, `--stack`, real accessories (all PASS in game; the damage-rect row is TEX-T40b, renumbered from TEX-T40, 2026-11-24 review).
 - [shoes_isolation_2026-12-01.md](experiments/shoes_isolation_2026-12-01.md): Sebastian's boots as their own surface: the MD6 material table is a draw list, the four boot draws can be repointed to a new decl, and a per-material shader route on the unused plain `_onlyvmtrs` program isolates them from the belt/holster and the other characters; masks and template seed; not tested in game (TEX-OI-54/55).
+- [joseph_swap_scan_2026-12-07.md](experiments/joseph_swap_scan_2026-12-07.md): Joseph (`pl9000_ng`) player-body swap feasibility scan: rig, scale, submeshes, texture coverage, head prop and verdict (2026-12-07).
 
 ### prompts/
 - [prompts/README.md](prompts/README.md): index and how to run the prompt library (builder and comparer roles, dependency order, last results).
