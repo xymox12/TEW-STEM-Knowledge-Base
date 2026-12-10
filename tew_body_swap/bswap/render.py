@@ -159,7 +159,9 @@ def run(profile, mesh_path):
     rename = profile["submeshes"].get("rename") or {}
     order, renamed = [], {}
     for n in profile["submeshes"]["keep"]:
-        s = by.get(n)
+        # the built mesh already carries the rename (e.g. sw_Mesh4 -> m_face),
+        # so accept either the source name or the renamed one
+        s = by.get(n) or by.get(rename.get(n, n))
         if s is None:
             continue
         order.append(s)

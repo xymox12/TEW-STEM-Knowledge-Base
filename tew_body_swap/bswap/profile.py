@@ -26,6 +26,7 @@ DEFAULTS = {
     "decl": {"newlines": "preserve", "cloth": "strip"},
     "submeshes": {"draws": "flat", "rename": {}, "drop": [], "face": None},
     "joints": {"map": {}, "override": {}, "why": {}},
+    "materials": {"repoint": [], "patch": [], "override": []},
     "scale": {"mode": "uniform", "about": "origin"},
     "prop": {"mesh": "stock", "decl": "clean"},
     "render": {"closeup_submeshes": [], "poses": {}},

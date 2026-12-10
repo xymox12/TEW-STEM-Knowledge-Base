@@ -154,8 +154,10 @@ normally leaves the factor out and lets the fit decide.
 
 `build` **refuses a poor verdict** (exit 8) unless you pass `--accept-poor`; a
 risky verdict prints its reasons and continues. A poor model can still be built
-for inspection, but expect it to look wrong: it needs a per-bone warp, which this
-tool does not do. `check` always runs; it judges the transfer (weights, topology,
+for inspection, but expect it to look wrong: it needs a per-bone warp. ~~which this
+tool does not do.~~ Since 2026-12-10 the optional profile block `warp` does this for chosen joint chains
+(`mode: stretch` ramps each bone so the source pivots land on the target's; `borrow` gives a
+helper joint another joint's offset); see `profiles/pl3100.json` (arms and fingers). `check` always runs; it judges the transfer (weights, topology,
 bboxes), not the proportions.
 
 ## Reading the map review

@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "profile": "pl3100",
+  "label": "Leslie",
+  "notes": "Feasibility profile for the Leslie (pl3100) player-body swap. Minimal on purpose: scan fills out/pl3100/profile.draft.json; map --write merges the reviewed joint map and kits. Source mesh and decl read from the stock install.",
+  "source": {
+    "package": "an_emergency_call",
+    "mesh_entry": "generated/nextgen/characters/pl/pl3100/model/pl3100_ng.bmd6model",
+    "decl_entry": "generated/decls/md6def/pl/pl3100.md6.decl"
+  },
+  "target": {
+    "package": "losing_grip_on_ourselves",
+    "body_entry": "generated/nextgen/characters/pl/pl0000/model/pl0000_ng.bmd6model",
+    "player_decl_entry": "generated/decls/md6def/pl/pl0000.md6.decl",
+    "prop_mesh_entry": "generated/nextgen/characters/pl/pl0010/model/pl0010_ng.bmd6model",
+    "prop_decl_entry": "generated/decls/md6def/pl/pl0010.md6.decl",
+    "expect": {
+      "body_bytes": 1804406,
+      "body_sha256_16": "1AC4BEB5B2D2AED2",
+      "player_decl_sha256_16": "40596282961644DD",
+      "prop_decl_sha256_16": "6D39094688140055"
+    }
+  },
+  "chapters": [
+    "losing_grip_on_ourselves"
+  ],
+  "submeshes": {
+    "keep": [
+      "polySurface1",
+      "sw_Mesh4",
+      "m_eyeoc",
+      "polySurface460",
+      "eye1",
+      "np00XX_0109_body5",
+      "np00XX_0204_pants2"
+    ],
+    "drop": [],
+    "rename": {
+      "sw_Mesh4": "m_face",
+      "polySurface1": "m_eyelash_u_r",
+      "polySurface460": "m_hair",
+      "eye1": "m_eye",
+      "m_eyeoc": "m_eye_occ"
+    },
+    "face": "sw_Mesh4",
+    "draws": "flat",
+    "flip_v": [
+      "polySurface1"
+    ],
+    "joint_override": {
+      "polySurface1": {
+        "eyelid_u_l": "head",
+        "eyelid_u_r": "head",
+        "eyelid_d_l": "head",
+        "eyelid_d_r": "head",
+        "eyebrow_l_out": "head"
+      },
+      "m_eyeoc": {
+        "eyelid_u_l": "head",
+        "eyelid_u_r": "head",
+        "eyelid_d_l": "head",
+        "eyelid_d_r": "head",
+        "eyebrow_l_out": "head"
+      }
+    },
+    "joint_override_why": "2026-12-10: Leslie's eye region sits 1.9 units below Sebastian's, so lash and eye-occlusion cards weighted to Sebastian's eyelid joints turned about a pivot ~2.2 units away (his own ~0.9) and looked tilted in game. Pin both cards to head; the face skin keeps the eyelid joints. Remove joint_override to revert.",
+    "add_from_target": [
+      "m_holster__lt",
+      "m_metal__mt"
+    ],
+    "add_from_target_why": "2026-12-10: Sebastian's shoulder harness/holster and its metal, copied from pl0000_ng (already on the player skeleton, common-atlas textures) and fitted to Leslie's torso by the inverse joint offsets; no clipping push-out yet. Remove this list and the two names from decl.kits to revert.",
+    "add_fit": {
+      "fixed_joints": [
+        "^attach_\\d+$"
+      ],
+      "push_out": {
+        "margin": 0.25,
+        "radius": 1.5,
+        "iterations": 4,
+        "max_dist": 4.0,
+        "body": [
+          "np00XX_0109_body5",
+          "np00XX_0204_pants2"
+        ]
+      },
+      "why": "2026-12-10 in game: the gun hung away from the pouch (attach_06 got spine_02's 3.75 offset) and the belt (right hip) and chest straps clipped. Keep attach joints at Sebastian's position; push added pieces out of Leslie's shirt."
+    }
+  },
+  "materials": {
+    "repoint": [
+      {
+        "from": "characters/pl/pl3110/model/texture/pl3110_eye_occlusion_c_ng",
+        "to": "characters/pl/pl0000/model/texture/pl0000_eye_occlusion_c_ng",
+        "why": "Leslie's near-white occlusion mask makes the basicfilterocclusion card a solid black patch over the eye socket in the player path. The stock player's gray mask is the subtle one that pass expects; same length, same shader, so only the mask image changes."
+      }
+    ],
+    "override": [
+      {
+        "from": "characters/pl/pl3100/model/texture/pl3110_eye_c_ng",
+        "to": "characters/pl/pl0000/model/texture/pl00_eye_c_ng",
+        "why": "Leslie's eye material is a virtual-texture material whose rect is in the chapter atlas only. The player body's VT atlas is the common atlas, so the eye samples black. The stock player's pl00_eye_c_ng decl and common eye rect are present; the eye mesh and UVs are unchanged, only the eye texture/program source changes."
+      },
+      {
+        "from": "characters/pl/pl3110/model/texture/pl3110_eyelash_c_ng",
+        "to": "characters/pl/pl0010/model/texture/pl0010_eyelash_c_ng",
+        "why": "The player lash pass is keyed on the stock pl0010_eyelash_c_ng material; the pl3110 lash material is drawn as an opaque black card. Use the stock material and flip V on the lash submesh, because the stock lash texture is vertically reversed relative to Leslie UVs (it came out upside down)."
+      }
+    ],
+    "patch": [
+      {
+        "entry": "generated/decls/material/characters/pl/pl3100/model/texture/pl3010_hair_c_ng.decl",
+        "set": {
+          "stageprogram": "lppalbedoalphaforwardanisotropic"
+        },
+        "why": "Leslie's decl names the _leslie variant (CUTSCENE_LIGHTING + SKIP_CHARACTER_SPEC), an NPC/cutscene hair program. The stock player hair and lash materials use the base lppalbedoalphaforwardanisotropic program; in the player render path the _leslie variant came out red/black. Change only the stageprogram, keeping Leslie's transmap/normal/spec/flow and clipthreshold."
+      }
+    ]
+  },
+  "joints": {
+    "map": {
+      "r_sup_forearm": "r_forearm",
+      "r_sup_upperarm": "r_shoulder",
+      "l_sup_forearm": "l_forearm",
+      "l_sup_upperarm": "l_shoulder",
+      "cheek_r_out": "r_cheek_down",
+      "cheek_l_out": "l_cheek_down"
+    },
+    "override": {
+      "eye_l": "l_eye",
+      "eye_r": "r_eye",
+      "eyelid_u_l": "l_eyelid",
+      "eyelid_d_l": "l_eyelid_down",
+      "eyelid_u_r": "r_eyelid",
+      "eyelid_d_r": "r_eyelid_down",
+      "eyebrow_l_in": "l_eyebrow_00",
+      "eyebrow_l_out": "l_eyebrow_01",
+      "eyebrow_r_in": "r_eyebrow_00",
+      "eyebrow_r_out": "r_eyebrow_01",
+      "nose_l_in": "l_nose",
+      "nose_r_in": "r_nose",
+      "nose_center": "head",
+      "mouth_u_center": "head",
+      "mouth_u_l_middle": "head",
+      "mouth_u_l_corner": "head",
+      "mouth_u_r_middle": "head",
+      "mouth_u_r_corner": "head",
+      "mouth_d_center": "jaw",
+      "mouth_d_l_middle": "jaw",
+      "mouth_d_l_coner": "jaw",
+      "mouth_d_r_middle": "jaw",
+      "mouth_d_r_coner": "jaw",
+      "mouth_l_side": "head",
+      "mouth_r_side": "head",
+      "temple_l": "head",
+      "temple_r": "head",
+      "tongue_00": "jaw",
+      "tongue_01": "jaw"
+    },
+    "why": {
+      "face": "semantic counterparts sit 1.9-2.5 units from the target after the body-bone scale, just over the 1.5 auto-accept threshold. Forcing them keeps eye rotation, blink, brows and lips on Sebastian's face joints instead of binding the whole upper face rigidly to head. Upper mouth and temples go to head; lower mouth and tongue go to jaw, as in the Joseph profile. Cheeks already resolve by the counterpart rule (0.28 to cheek_down)."
+    }
+  },
+  "scale": {
+    "mode": "uniform",
+    "about": "origin",
+    "factor": 1.048477,
+    "factor_note": "rounded body-bone fit; scan fit 1.0484769085 (see out/pl3100/scan.json)"
+  },
+  "decl": {
+    "newlines": "preserve",
+    "cloth": "strip",
+    "kits": {
+      "normal": "m_eyelash_u_r m_face m_eye_occ m_hair m_eye np00XX_0109_body5 np00XX_0204_pants2 m_holster__lt m_metal__mt",
+      "headless": "np00XX_0109_body5 np00XX_0204_pants2 m_holster__lt m_metal__mt",
+      "headdamage": "np00XX_0109_body5 np00XX_0204_pants2 m_holster__lt m_metal__mt",
+      "bodydamage": "m_eyelash_u_r m_face m_eye_occ m_hair m_eye np00XX_0109_body5 np00XX_0204_pants2 m_holster__lt m_metal__mt",
+      "Crash": "m_eyelash_u_r m_face m_eye_occ m_hair m_eye np00XX_0109_body5 np00XX_0204_pants2 m_holster__lt m_metal__mt",
+      "armless_lr": "m_eyelash_u_r m_face m_eye_occ m_hair m_eye np00XX_0109_body5 np00XX_0204_pants2 m_holster__lt m_metal__mt",
+      "dismembered": "m_eyelash_u_r m_face m_eye_occ m_hair m_eye np00XX_0109_body5 np00XX_0204_pants2 m_holster__lt m_metal__mt",
+      "bodyless": ""
+    }
+  },
+  "render": {
+    "closeup_submeshes": [
+      "m_face"
+    ],
+    "poses": {
+      "elbow": {
+        "joint": "l_forearm",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "deg": 60
+      },
+      "knee": {
+        "joint": "l_shin",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "deg": 60
+      },
+      "fingers": {
+        "axis_sign": {
+          "l": 1,
+          "r": -1
+        },
+        "deg": 40
+      },
+      "jaw": {
+        "joint": "jaw",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "deg": 25
+      }
+    }
+  },
+  "prop": {
+    "mesh": "stock",
+    "decl": "clean",
+    "far": {
+      "trans": [
+        0,
+        0,
+        -10000
+      ]
+    }
+  },
+  "verdict": {
+    "good_residual_median": 0.75,
+    "good_residual_p90": 1.25,
+    "good_residual_max": 2.0,
+    "risky_shift_median": 1.8,
+    "good_finger_chain_pct": 90.0,
+    "risky_finger_chain_pct": 80.0,
+    "false_friend_units": 5.0,
+    "counterpart_units": 1.5,
+    "parent_review_units": 4.0,
+    "min_shared_bone_joints": 40,
+    "max_unmapped_slots_pct": 1.0
+  },
+  "warp": {
+    "mode": "stretch",
+    "joints": [
+      "^[lr]_(upperarm|forearm|hand)$",
+      "^[lr]_(thumb|index|middle|ring|pinky)_0[0-3]$"
+    ],
+    "why": "2026-12-10: Leslie's finger chains are 82-87% of Sebastian's and his arms are shorter (hand pivot 2.37 units off, forearm 0.99, upperarm 0.96, shoulder 0.77 after the uniform scale); under the uniform scale the fingers bent about Sebastian's knuckles and stretched in game (curl test p95 3.6x). Translate the arm chain and fingers so his pivots land on Sebastian's; hand+fingers alone folded 4 wrist triangles. Remove this block to revert.",
+    "borrow": {
+      "r_sup_elbow": "r_forearm",
+      "l_sup_elbow": "l_forearm"
+    },
+    "normalize": [
+      0.25,
+      0.75
+    ]
+  },
+  "weights": {
+    "mirror": {
+      "to": "l",
+      "axis": 1,
+      "max_dist": 0.25,
+      "region": [
+        "^l_(upperarm|sup_upperarm|sup_elbow|forearm|sup_forearm|hand)$",
+        "^l_(thumb|index|middle|ring|pinky)_0[0-3]$"
+      ],
+      "submeshes": [
+        "np00XX_0109_body5",
+        "np00XX_0204_pants2"
+      ],
+      "why": "2026-12-10: Leslie's arms are exact mirrors (same geometry, same UVs) but the left sleeve is weighted differently (852 of 1,087 mirrored vertices differ, 375 by more than 25%), while the inner arm skin matches the right. In game the left sleeve moved away from the skin inside it (bare-looking forearm with a zigzag cut line); the right arm was fine. Give the left arm the right arm's weights, mirrored. Remove this block to revert."
+    }
+  }
+}

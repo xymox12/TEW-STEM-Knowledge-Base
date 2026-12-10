@@ -126,15 +126,43 @@ def cmd_build(args):
                                                            "nowarp_mesh_sha256",
                                                            nowarp))
     factor = profile["scale"].get("factor")
+    warp = profile.get("warp")
     if factor:
         mesh, srep = builder.scale(nowarp, float(factor))
-        write_bytes(out / ("%s.bmd6model" % profile["profile"]), mesh)
         print("scaled by %.6f  mesh bbox %s" % (float(factor),
                                                 srep["mesh_bbox"]))
+    else:
+        mesh = nowarp
+    if warp:
+        mesh, wrep = builder.warp(mesh, read_bytes(paths["src"]),
+                                  float(factor or 1.0), warp)
+        print("warp (%s): %d joints, %d vertices moved, max %.3f"
+              % (wrep["mode"], wrep["joints"], wrep["moved_verts"],
+                 wrep["max_offset"]))
+    tspec = (profile.get("weights") or {}).get("transfer")
+    if tspec:
+        mesh, trep = builder.transfer(mesh, stock, tspec)
+        print("weights transferred from the target body: %d vertices, "
+              "nearest median %.3f max %.3f"
+              % (trep["transferred"], trep["nearest_median"],
+                 trep["nearest_max"]))
+    if rep.get("added_from_target"):
+        mesh, frep = builder.fit_added(mesh, stock, read_bytes(paths["src"]),
+                                       float(factor or 1.0), profile)
+        print("added from the target body: %s; %d vertices fitted, offset "
+              "median %.3f max %.3f" % (", ".join(frep["submeshes"]),
+                                        frep["vertices"], frep["offset_median"],
+                                        frep["offset_max"]))
+        if frep.get("push_out"):
+            print("push-out: %(moved)d vertices moved (median %(push_median).3f,"
+                  " max %(push_max).3f); inside the body after: %(inside_after_pct)"
+                  ".1f%% (deeper than 0.5: %(deep_after_pct).1f%%)"
+                  % frep["push_out"])
+    write_bytes(out / ("%s.bmd6model" % profile["profile"]), mesh)
+    if factor or warp or tspec or rep.get("added_from_target"):
         print("mesh   %s B" % "{:,}".format(len(mesh)),
               _reg(profile, "scaled_mesh_sha256", mesh))
     else:
-        write_bytes(out / ("%s.bmd6model" % profile["profile"]), nowarp)
         print("mesh   %s B (no scale)" % "{:,}".format(len(nowarp)))
     return 0
 

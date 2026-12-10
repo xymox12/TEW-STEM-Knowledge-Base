@@ -1,6 +1,7 @@
 """In-place installer: state, patch, dry-run, install, uninstall, status."""
 import json
 import os
+import re
 import shutil
 import struct
 import time
@@ -48,6 +49,37 @@ def assert_writable(path):
 def entries_named(v, name):
     low = name.lower()
     return [i for i in range(len(v.entries)) if v.name_of(i).lower() == low]
+
+
+def apply_decl_set(text, updates, drops=()):
+    """Set top-level decl keys, adding missing ones; `drops` removes whole lines."""
+    lines = text.splitlines(keepends=True)
+    if drops:
+        pats = [re.compile(r"^\s*%s\b" % re.escape(k), re.IGNORECASE)
+                for k in drops]
+        lines = [line for line in lines
+                 if not any(p.match(line) for p in pats)]
+    missing = []
+    for key, value in updates.items():
+        pat = re.compile(r"^(\s*%s[ \t]+)\S+" % re.escape(key), re.IGNORECASE)
+        hit = False
+        for i, line in enumerate(lines):
+            m = pat.match(line)
+            if m:
+                lines[i] = m.group(1) + value + line[m.end():]
+                hit = True
+        if not hit:
+            missing.append((key, value))
+    if missing:
+        nl = "\r\n" if any(line.endswith("\r\n") for line in lines) else "\n"
+        block = "".join("%s\t%s%s" % (k, v, nl) for k, v in missing)
+        for i in range(len(lines) - 1, -1, -1):
+            if lines[i].strip() == "}":
+                lines.insert(i, block)
+                break
+        else:
+            lines.append(block)
+    return "".join(lines)
 
 
 def patch_payload(path, jobs):
@@ -139,6 +171,18 @@ def plan(profile, args, mesh_path, decl_path, propdecl_path, pkg):
             raise Fail("%s: prop decl entry not found" % pkg)
         jobs = [(ni, mesh, "mesh")] + [(i, decl, "decl") for i in di]
         jobs += [(i, propdecl, "propdecl") for i in pi]
+        for spec in (profile.get("materials") or {}).get("patch") or []:
+            entry = spec.get("entry")
+            if not entry:
+                raise Fail("materials.patch needs an entry")
+            idxs = entries_named(v, entry)
+            if not idxs:
+                raise Fail("%s: material decl not found: %s" % (pkg, entry))
+            for i in idxs:
+                text = v.read_payload(i).decode("latin-1")
+                text = apply_decl_set(text, spec.get("set") or {},
+                                      spec.get("drop") or [])
+                jobs.append((i, text.encode("latin-1"), "materialdecl"))
     finally:
         v.close()
     return path, jobs
@@ -189,6 +233,7 @@ def cmd_install(profile, args):
                           args.propdecl, pkg)
         assert_writable(str(path))
         state, h = classify(str(path), man["packages"].get(pkg))
+        prev = man["packages"].get(pkg)
         if state == "foreign":
             raise Fail("%s is not stock and not in this tool's manifest; "
                        "restore stock or pass --adopt" % pkg)
@@ -198,6 +243,14 @@ def cmd_install(profile, args):
         new, rows = patch_payload(str(path), jobs)
         report_rows(rows)
         bak = Path(d) / "backups" / (pkg + ".tangoresource")
+        original = h
+        if state == "installed":
+            original = (prev or {}).get("original_sha256")
+            if not original or not bak.exists():
+                raise Fail("%s is installed but its baseline/backup is gone; "
+                           "restore stock first" % pkg)
+            if sha256_file(bak) != original:
+                raise Fail("%s backup does not match the recorded original" % pkg)
         if not bak.exists():
             shutil.copy2(str(path), str(bak))
             if sha256_file(bak) != h:
@@ -215,7 +268,7 @@ def cmd_install(profile, args):
         patched = sha256_file(path)
         man["packages"][pkg] = {
             "state": "installed", "time": int(time.time()),
-            "original_sha256": h, "patched_sha256": patched,
+            "original_sha256": original, "patched_sha256": patched,
             "backup": str(bak), "profile": profile["profile"],
             "label": args.label or Path(args.decl).name,
             "entries": rows}
@@ -268,7 +321,12 @@ def cmd_status(profile, args):
     root = game_root(args)
     d, mpath = state_paths(args, root)
     man = load_manifest(mpath)
-    pkgs = args.package or profile["chapters"]
+    if args.package:
+        pkgs = args.package
+    elif profile and profile.get("chapters"):
+        pkgs = profile["chapters"]
+    else:
+        pkgs = list(man["packages"])
     print("manifest:", mpath)
     for pkg in pkgs:
         path = Path(root) / "base" / (pkg + ".tangoresource")
@@ -279,7 +337,7 @@ def cmd_status(profile, args):
         if rec:
             extra = " (%s)" % rec.get("label", "")
         print("  %-26s %-12s %s%s" % (pkg, state, (h or "-")[:16], extra))
-    if not man["packages"]:
+    if not pkgs:
         print("  no installs recorded for this game root")
 
 

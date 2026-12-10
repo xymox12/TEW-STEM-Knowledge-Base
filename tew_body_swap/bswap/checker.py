@@ -4,6 +4,7 @@ Own container reader, own weight decode, own application of the profile's map.
 It imports neither rig.py nor mapping.py nor builder.py: only the profile (data)
 and numpy.
 """
+import re
 import struct
 
 import numpy as np
@@ -117,7 +118,12 @@ def check(profile, mesh_bytes, src_bytes, target_bytes):
         tgt_name2id.setdefault(nm, jid)
     tgt_piv = {tgt["id2name"][j]: p for j, p in tgt["id2pivot"].items()}
 
-    def target_of(name):
+    sub_override = prof["submeshes"].get("joint_override") or {}
+
+    def target_of(name, sub=None):
+        so = sub_override.get(sub) or {}
+        if name in so:
+            return so[name]
         if name in override:
             return override[name]
         if name in tgt_name2id:
@@ -126,6 +132,52 @@ def check(profile, mesh_bytes, src_bytes, target_bytes):
 
     built = read_rig(mesh_bytes)
     bsubs, cursor = read_subs(mesh_bytes, built)
+
+    # weights.transfer, re-derived here: region from the source-mapped joint
+    # names, expected weights = nearest target-body pool vertex (same side)
+    tspec = (prof.get("weights") or {}).get("transfer") or {}
+    trx = {k: [re.compile(x) for x in tspec.get(k) or []]
+           for k in ("region", "exclude", "pool", "pool_exclude")}
+
+    def t_any(names, key):
+        return any(r.search(n) for n in names for r in trx[key])
+
+    def t_side(names, key):
+        for n in names:
+            if any(r.search(n) for r in trx[key]) and n[:2] in ("l_", "r_"):
+                return n[0]
+        return None
+
+    t_pool = {}
+    if tspec:
+        tsubs, _ = read_subs(target_bytes, tgt)
+        for ts in tsubs:
+            tw = np.array([decode(x) for x in ts["skin"]])
+            for k in range(len(ts["verts"])):
+                nms = [tgt["id2name"].get(int(j)) for j, wt in
+                       zip(ts["joints"][k], tw[k]) if wt > 0]
+                nms = [x for x in nms if x]
+                if not t_any(nms, "pool") or t_any(nms, "pool_exclude"):
+                    continue
+                t_pool.setdefault(t_side(nms, "pool"), []).append(
+                    (ts["verts"][k, :3], ts["joints"][k], tw[k]))
+        t_pool = {k: (np.array([x[0] for x in v]), v)
+                  for k, v in t_pool.items()}
+    transferred_total = 0
+    mspec = (prof.get("weights") or {}).get("mirror") or {}
+    m_rx = [re.compile(x) for x in mspec.get("region") or []]
+    m_to = mspec.get("to")
+    m_axis = int(mspec.get("axis", 1))
+    m_max = float(mspec.get("max_dist", 0.25))
+    m_only = set(mspec.get("submeshes") or [])
+    mirrored_total = 0
+
+    def m_swap(nm):
+        if nm.startswith("l_"):
+            return "r_" + nm[2:]
+        if nm.startswith("r_"):
+            return "l_" + nm[2:]
+        return nm
     src = read_rig(src_bytes)
     ssubs, _ = read_subs(src_bytes, src)
     src_by = {s["name"]: s for s in ssubs}
@@ -222,6 +274,28 @@ def check(profile, mesh_bytes, src_bytes, target_bytes):
 
         srcname = rev.get(s["name"], s["name"])
         sr = src_by.get(srcname)
+        if sr is None and s["name"] in (prof["submeshes"].get(
+                "add_from_target") or []):
+            # copied from the target body: everything but positions and the
+            # bbox must equal the target's submesh of the same name
+            tsub = {x["name"]: x for x in read_subs(target_bytes, tgt)[0]}
+            ts = tsub.get(s["name"])
+            row["added_from_target"] = True
+            if ts is None:
+                prob.append("%s: not in the target body" % s["name"])
+            else:
+                same = (np.array_equal(ts["indices"], s["indices"])
+                        and np.array_equal(ts["joints"], s["joints"])
+                        and np.array_equal(ts["skin"], s["skin"])
+                        and np.allclose(ts["normals"], s["normals"])
+                        and np.allclose(ts["verts"][:, 3:], s["verts"][:, 3:])
+                        and ts["material"] == s["material"])
+                row["matches_target"] = bool(same)
+                if not same:
+                    prob.append("%s: differs from the target body's copy"
+                                % s["name"])
+            report["submeshes"].append(row)
+            continue
         if sr is None:
             row["missing_in_source"] = True
             report["submeshes"].append(row)
@@ -259,13 +333,59 @@ def check(profile, mesh_bytes, src_bytes, target_bytes):
                         % s["name"])
 
         sw = np.array([decode(x) for x in sr["skin"]])
+        # weights.mirror, re-derived from the unmirrored source: expected
+        # (source joint name, weight) list per mirrored vertex
+        m_exp = {}
+        if mspec and (not m_only or srcname in m_only) and len(sv) == len(v):
+            for k in range(len(sv)):
+                nms = [src["id2name"].get(int(sr["joints"][k, sl]))
+                       for sl in range(4) if sw[k, sl] > 0]
+                if not any(x and x.startswith(m_to + "_") and
+                           any(r.search(x) for r in m_rx) for x in nms):
+                    continue
+                q = sv[k].copy()
+                q[m_axis] = -q[m_axis]
+                dd = np.linalg.norm(sv - q, axis=1)
+                kk = int(np.argmin(dd))
+                if dd[kk] > m_max:
+                    continue
+                m_exp[k] = [(m_swap(src["id2name"].get(int(sr["joints"][kk, sl]))
+                                    or ""), sw[kk, sl]) for sl in range(4)
+                            if sw[kk, sl] > 0]
+            row["mirrored"] = len(m_exp)
+            mirrored_total += len(m_exp)
+        t_exp = {}
+        if tspec and len(sv) == len(v):
+            for k in range(len(sv)):
+                nms = []
+                for slot in range(4):
+                    if sw[k, slot] <= 0:
+                        continue
+                    nm0 = src["id2name"].get(int(sr["joints"][k, slot]))
+                    t0 = target_of(nm0, srcname) if nm0 is not None else None
+                    if t0:
+                        nms.append(t0)
+                if not t_any(nms, "region") or t_any(nms, "exclude"):
+                    continue
+                sd = t_side(nms, "region")
+                if sd not in t_pool:
+                    prob.append("%s: no transfer pool for side %r"
+                                % (s["name"], sd))
+                    continue
+                pts, rows = t_pool[sd]
+                kk = int(np.argmin(np.linalg.norm(pts - v[k], axis=1)))
+                t_exp[k] = rows[kk]
+            row["transferred"] = len(t_exp)
+            transferred_total += len(t_exp)
         sdom = sr["joints"][np.arange(len(sr["joints"])),
                             np.argmax(sw, axis=1)]
         bdom = s["joints"][np.arange(len(s["joints"])), np.argmax(w, axis=1)]
         mism = []
         for k in range(len(sdom)):
+            if k in t_exp or k in m_exp:
+                continue
             nm = src["id2name"].get(int(sdom[k]))
-            exp = target_of(nm) if nm is not None else None
+            exp = target_of(nm, srcname) if nm is not None else None
             got = built["id2name"].get(int(bdom[k]))
             if exp is not None and exp != got:
                 mism.append({"vert": int(k), "expected": exp, "got": got})
@@ -281,9 +401,20 @@ def check(profile, mesh_bytes, src_bytes, target_bytes):
                 if wt <= 0:
                     continue
                 nm = src["id2name"].get(int(sr["joints"][k, slot]))
-                t = target_of(nm) if nm is not None else None
+                t = target_of(nm, srcname) if nm is not None else None
                 if t in tgt_name2id:
                     exp[k, tgt_name2id[t]] += wt
+        for k, lst in m_exp.items():
+            exp[k] = 0.0
+            for nm0, wt in lst:
+                t0 = target_of(nm0, srcname)
+                if t0 in tgt_name2id:
+                    exp[k, tgt_name2id[t0]] += wt
+        for k, (_, tj, tw) in t_exp.items():
+            exp[k] = 0.0
+            for slot in range(4):
+                if tw[slot] > 0:
+                    exp[k, int(tj[slot])] += tw[slot]
         act = np.zeros_like(exp)
         for k in range(len(v)):
             for slot in range(4):
@@ -331,6 +462,8 @@ def check(profile, mesh_bytes, src_bytes, target_bytes):
                                        for r in rows)),
         "decode_ambiguity_n": amb_total,
         "decode_ambiguity_max": amb_max,
+        "weights_transferred": transferred_total,
+        "weights_mirrored": mirrored_total,
         "rigid_median": pct(rigid_seb, 50),
         "rigid_p90": pct(rigid_seb, 90),
     }
