@@ -285,6 +285,14 @@ comparison (CIEDE2000 0.9-5.0) is in `pipelines/blender_lookdev.md` s.5 and
   albedo tests never reached the screen: SSS materials use the
   `_outputseparatespecular` variant, and the white/purple looks came from the
   SSS-pass probes (2026-11-28 evening, s.5b, TEX-T57). [in-game]
+* **`<program>_leslie` variants do not work on the player body** (2026-12-09).
+  Leslie's hair decl (`pl3010_hair_c_ng`) names
+  `lppalbedoalphaforwardanisotropic_leslie`, a variant built with
+  `CUTSCENE_LIGHTING`/`SKIP_CHARACTER_SPEC`; drawn on the player body it rendered
+  red/black. Patching the decl's stage program to the plain
+  `lppalbedoalphaforwardanisotropic` is the body-swap fix (fix itself not yet
+  confirmed in game). [in-game; data for the defines, handoff
+  `../history/pl3100_swap_handoff_2026-12-09.md`; pipelines/body_swap.md s.8, CHR-O50]
 
 ## 7. Open
 

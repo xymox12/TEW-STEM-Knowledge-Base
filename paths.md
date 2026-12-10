@@ -13,6 +13,7 @@ Summary: (2026-11-25: `<sandbox copy>` no longer exists; the user removed it. Tw
 | `<sandbox copy>` | a full copy of `<stock install>` for experiments (removed on the author's machine by 2026-11-25) | `TEW_SANDBOX` (texture import), no default |
 | `<Command_console>` | the folder holding the three repos side by side (`tew_map_export`, `tew_character_export`, `tew_texture_import`) and their work folder `dump\`. On the author's machine it sits inside `<stock install>`, which is why the tools default the game root to its parent. | each repo's `config.py` takes it as the repo's parent folder |
 | `<dump>` = `<Command_console>\dump` | default work and output folders: `chapters\`, `characters\`, `texture_import\`, `pages_index\` | `--out` (map), `TEW_WORK` (character, texture import) |
+| `<TEW_STEM>` | the git repository the body-swap tool is pushed from; `<TEW_STEM>\tew_body_swap` is the **canonical copy** of `tew_body_swap` (user decision 2026-12-10). `<Command_console>\tew_body_swap` is a working copy for trying ideas and holds the live install's records (`state\`), see pipelines/body_swap.md s.6 | `bodyswap.py` runs from its own folder; `TEW_BODY_SWAP_STATE` or `--state-dir` names the install-records folder |
 | `<KB>` | this knowledge base folder | — |
 | `<rebuild_test>` | the scratch folder the rebuild prompts write to (`<rebuild_test>\<run name>\`); anywhere outside the KB and the repos | named in each prompt run |
 
